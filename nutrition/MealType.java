@@ -1,6 +1,5 @@
 package nutrition;
 
-/** Kinds of meal, each with a display name and its usual share of daily calories. */
 public enum MealType {
     BREAKFAST("Breakfast", 0.25),
     LUNCH("Lunch", 0.35),
