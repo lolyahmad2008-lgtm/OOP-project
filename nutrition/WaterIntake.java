@@ -3,7 +3,6 @@ package nutrition;
 import model.Trackable;
 import wellbeing.Reminder;
 
-/** Tracks glasses of water drunk against a daily target. */
 public class WaterIntake implements Trackable, Reminder {
     private final int targetGlasses;
     private int glasses;
@@ -18,7 +17,6 @@ public class WaterIntake implements Trackable, Reminder {
         glasses++;
     }
 
-    // Overloaded: add several glasses at once
     public void addGlass(int count) {
         if (count <= 0)
             throw new IllegalArgumentException("Glass count must be positive");
@@ -44,7 +42,6 @@ public class WaterIntake implements Trackable, Reminder {
         return String.format("Water: %d/%d glasses (%s)", glasses, targetGlasses, status);
     }
 
-    /** Reminder: only needed while the daily goal has not been reached. */
     @Override
     public boolean needsReminder() {
         return getRemainingGlasses() > 0;
