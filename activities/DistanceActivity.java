@@ -2,7 +2,6 @@ package activities;
 
 import java.time.LocalDate;
 
-/** Base class for activities measured by distance (running, walking, cycling). */
 public abstract class DistanceActivity extends Activity {
     private double distanceKm;
 
