@@ -2,12 +2,12 @@ package model;
 
 
 public class User extends Person {
-     private static int idCounter = 1;   // static user-ID counter
+     private static int idCounter = 1;   
 
     private int userId;
     private UnitSystem units;
-    private double weight;   // kg or lb, depending on units
-    private double height;   // cm or in, depending on units
+    private double weight;   
+    private double height;   
     private String goal;
 
     public User(String name, int age, Gender gender, UnitSystem units,
