@@ -24,7 +24,11 @@ public class AppTest {
     private static int failed = 0;
 
     private static void check(String what, boolean ok) {
-        if (ok) passed++; else failed++;
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
         System.out.println((ok ? "PASS  " : "FAIL  ") + what);
     }
 
@@ -141,6 +145,7 @@ public class AppTest {
         dm.reset();
         dm.load();
         check("user restored", dm.getUser().getName().equals("Sara") && dm.getUser().getAge() == 25);
+        check("user's goal text restored", dm.getUser().getGoal().equals("Stay healthy"));
         check("activities restored", dm.getActivityTracker().getAllActivities().size() == 3);
         check("sleep and mood restored", dm.getSleepRecords().size() == 3 && dm.getMoodEntries().size() == 3);
         check("separator in a note made safe", dm.getMoodEntries().get(2).getNote().equals("Done / finally"));
@@ -174,12 +179,16 @@ public class AppTest {
 
         System.out.println();
         System.out.println(passed + " passed, " + failed + " failed");
-        if (failed > 0) System.exit(1);
+        if (failed > 0) {
+            System.exit(1);
+        }
     }
 
     private static void writeFile(File file, String... lines) throws IOException {
         try (PrintWriter out = new PrintWriter(file)) {
-            for (String line : lines) out.println(line);
+            for (String line : lines) {
+                out.println(line);
+            }
         }
     }
 

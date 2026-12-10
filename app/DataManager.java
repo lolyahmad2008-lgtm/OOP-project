@@ -55,7 +55,9 @@ public final class DataManager {
     }
 
     public static DataManager getInstance() {
-        if (instance == null) instance = new DataManager();
+        if (instance == null) {
+            instance = new DataManager();
+        }
         return instance;
     }
 
@@ -72,8 +74,9 @@ public final class DataManager {
     public String getDataFile() { return dataFile; }
 
     public void setDataFile(String dataFile) {
-        if (dataFile == null || dataFile.isBlank())
+        if (dataFile == null || dataFile.isBlank()) {
             throw new IllegalArgumentException("File name is required");
+        }
         this.dataFile = dataFile;
     }
 
@@ -84,14 +87,16 @@ public final class DataManager {
     public boolean hasProfile() { return user != null; }
 
     public void createProfile(User user) {
-        if (user == null)
+        if (user == null) {
             throw new IllegalArgumentException("User cannot be null");
+        }
         createProfile(user, 150, NutritionLog.estimateDailyCalories(user), 8);
     }
 
     public void createProfile(User user, int weeklyMinutes, double dailyCalories, int waterGlasses) {
-        if (user == null)
+        if (user == null) {
             throw new IllegalArgumentException("User cannot be null");
+        }
         reset();
         this.user = user;
         activities = new ActivityTracker(user, weeklyMinutes);
@@ -109,8 +114,9 @@ public final class DataManager {
     }
 
     private void requireProfile() {
-        if (user == null)
+        if (user == null) {
             throw new IllegalStateException("Create or load a profile first");
+        }
     }
 
     public User getUser() { requireProfile(); return user; }
@@ -137,15 +143,17 @@ public final class DataManager {
 
     public void addSleep(SleepRecord record) {
         requireProfile();
-        if (record == null)
+        if (record == null) {
             throw new IllegalArgumentException("Sleep record cannot be null");
+        }
         sleepRecords.add(record);
     }
 
     public void addMood(MoodEntry entry) {
         requireProfile();
-        if (entry == null)
+        if (entry == null) {
             throw new IllegalArgumentException("Mood entry cannot be null");
+        }
         moodEntries.add(entry);
     }
 
@@ -166,7 +174,9 @@ public final class DataManager {
                 break;
             case WATER_GLASSES:
                 WaterIntake newWater = new WaterIntake((int) Math.round(target));
-                if (water.getGlasses() > 0) newWater.addGlass(water.getGlasses());
+                if (water.getGlasses() > 0) {
+                    newWater.addGlass(water.getGlasses());
+                }
                 water = newWater;
                 break;
             default:
@@ -283,7 +293,7 @@ public final class DataManager {
         requireProfile();
         try (PrintWriter out = new PrintWriter(new FileWriter(dataFile))) {
             out.println(join("USER", clean(user.getName()), user.getAge(), user.getGender(),
-                    user.getUnits(), user.getWeight(), user.getHeight()));
+                    user.getUnits(), user.getWeight(), user.getHeight(), clean(user.getGoal())));
             out.println(join("GOALS", activities.getWeeklyGoalMinutes(), nutrition.getCalorieTarget(),
                     water.getTargetGlasses(), goals.get(Goal.Type.CALORIES_BURNED).getTarget(),
                     goals.get(Goal.Type.SLEEP_HOURS).getTarget()));
@@ -312,17 +322,24 @@ public final class DataManager {
 
     private static String activityLine(Activity a) {
         Object extra;
-        if (a instanceof DistanceActivity) extra = ((DistanceActivity) a).getDistanceKm();
-        else if (a instanceof Swimming) extra = ((Swimming) a).getIntensity();
-        else if (a instanceof StrengthTraining) extra = ((StrengthTraining) a).getIntensity();
-        else throw new IllegalArgumentException("Unknown activity type: " + a.getName());
+        if (a instanceof DistanceActivity) {
+            extra = ((DistanceActivity) a).getDistanceKm();
+        } else if (a instanceof Swimming) {
+            extra = ((Swimming) a).getIntensity();
+        } else if (a instanceof StrengthTraining) {
+            extra = ((StrengthTraining) a).getIntensity();
+        } else {
+            throw new IllegalArgumentException("Unknown activity type: " + a.getName());
+        }
         return join("ACTIVITY", a.getName(), a.getDate(), a.getDurationMinutes(), extra);
     }
 
     private static String join(Object... fields) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < fields.length; i++) {
-            if (i > 0) sb.append(SEP);
+            if (i > 0) {
+                sb.append(SEP);
+            }
             sb.append(fields[i]);
         }
         return sb.toString();
@@ -343,17 +360,23 @@ public final class DataManager {
             while (input.hasNextLine()) {
                 String line = input.nextLine().trim();
                 lineNo++;
-                if (line.isEmpty()) continue;
+                if (line.isEmpty()) {
+                    continue;
+                }
                 String[] p = line.split("\\|", -1);
 
                 try {
                     if (p[0].equals("USER")) {
                         need(p, 7);
+                        String goalText = p.length > 7 && !p[7].isBlank() ? p[7] : "Stay healthy";
                         fileUser = new User(p[1], Integer.parseInt(p[2]), Gender.valueOf(p[3]),
-                                UnitSystem.valueOf(p[4]), Double.parseDouble(p[5]), Double.parseDouble(p[6]));
+                                UnitSystem.valueOf(p[4]), Double.parseDouble(p[5]), Double.parseDouble(p[6]),
+                                goalText);
                         continue;
                     }
-                    if (fileUser == null) throw new IOException("the file must start with a USER line");
+                    if (fileUser == null) {
+                        throw new IOException("the file must start with a USER line");
+                    }
 
                     if (p[0].equals("GOALS")) {
                         need(p, 6);
@@ -363,7 +386,9 @@ public final class DataManager {
                         goals.get(Goal.Type.SLEEP_HOURS).setTarget(Double.parseDouble(p[5]));
                         continue;
                     }
-                    if (user == null) createProfile(fileUser);
+                    if (user == null) {
+                        createProfile(fileUser);
+                    }
 
                     switch (p[0]) {
                         case "DAY":
@@ -373,7 +398,9 @@ public final class DataManager {
                         case "WATER":
                             need(p, 2);
                             int glasses = Integer.parseInt(p[1]);
-                            if (sameDay && glasses > 0) water.addGlass(glasses);
+                            if (sameDay && glasses > 0) {
+                                water.addGlass(glasses);
+                            }
                             break;
                         case "ACTIVITY":
                             need(p, 5);
@@ -392,11 +419,15 @@ public final class DataManager {
                         case "MEAL":
                             need(p, 2);
                             currentMeal = new Meal(MealType.valueOf(p[1]));
-                            if (sameDay) nutrition.addMeal(currentMeal);
+                            if (sameDay) {
+                                nutrition.addMeal(currentMeal);
+                            }
                             break;
                         case "FOOD":
                             need(p, 4);
-                            if (currentMeal == null) throw new IOException("FOOD line with no MEAL before it");
+                            if (currentMeal == null) {
+                                throw new IOException("FOOD line with no MEAL before it");
+                            }
                             currentMeal.addItem(new FoodItem(p[1], Double.parseDouble(p[2]),
                                     Double.parseDouble(p[3])));
                             break;
@@ -411,8 +442,12 @@ public final class DataManager {
                     throw lineError(lineNo, e.getMessage());
                 }
             }
-            if (fileUser == null) throw new IOException("no user found in " + dataFile);
-            if (user == null) createProfile(fileUser);
+            if (fileUser == null) {
+                throw new IOException("no user found in " + dataFile);
+            }
+            if (user == null) {
+                createProfile(fileUser);
+            }
         } catch (IOException e) {
             reset();
             throw e;
@@ -437,7 +472,8 @@ public final class DataManager {
     }
 
     private static void need(String[] parts, int count) throws IOException {
-        if (parts.length < count)
+        if (parts.length < count) {
             throw new IOException(parts[0] + " needs " + count + " fields, found " + parts.length);
+        }
     }
 }
