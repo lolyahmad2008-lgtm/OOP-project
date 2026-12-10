@@ -5,7 +5,7 @@ import model.UnitSystem;
 import model.User;
 
 public abstract class Activity {
-    private static int idCounter = 1;   // static activity-ID counter
+    private static int idCounter = 1;   
 
     private final int activityId;
     private String name;
@@ -19,7 +19,6 @@ public abstract class Activity {
         this.activityId = idCounter++;
     }
 
-    // overloaded constructor: defaults to today
     public Activity(String name, int durationMinutes) {
         this(name, durationMinutes, LocalDate.now());
     }
@@ -53,10 +52,8 @@ public abstract class Activity {
         this.date = date;
     }
 
-    /** MET value (metabolic equivalent) for this activity. Each subclass defines its own. */
     public abstract double getMET();
 
-    /** Calories burned = MET x weight(kg) x hours. Handles the user's unit system. */
     public double calculateCalories(User user) {
         if (user == null) {
             throw new IllegalArgumentException("User can't be null.");
