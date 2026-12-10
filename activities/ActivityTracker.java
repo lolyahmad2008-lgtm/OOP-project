@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import model.User;
 
-/** Keeps the activity log for one user and computes totals. */
 public class ActivityTracker {
     private final User user;
     private final List<Activity> activities = new ArrayList<>();
@@ -19,7 +18,6 @@ public class ActivityTracker {
         setWeeklyGoalMinutes(weeklyGoalMinutes);
     }
 
-    // overloaded constructor: WHO recommends 150 min of moderate activity per week
     public ActivityTracker(User user) {
         this(user, 150);
     }
@@ -45,7 +43,6 @@ public class ActivityTracker {
         return activities.removeIf(a -> a.getActivityId() == activityId);
     }
 
-    /** Returns a copy so callers can't modify the log directly. */
     public List<Activity> getAllActivities() {
         return new ArrayList<>(activities);
     }
@@ -84,7 +81,6 @@ public class ActivityTracker {
         return total;
     }
 
-    /** Minutes logged in the last 7 days (today included). */
     public int getMinutesThisWeek() {
         LocalDate today = LocalDate.now();
         int total = 0;
