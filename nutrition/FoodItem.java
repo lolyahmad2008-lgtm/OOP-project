@@ -2,10 +2,6 @@ package nutrition;
 
 import java.util.Objects;
 
-/**
- * One food with its calories and protein. Immutable: all fields are final
- * and the class is final, so nobody can subclass it and change that.
- */
 public final class FoodItem {
     private final String name;
     private final double calories;
@@ -21,7 +17,6 @@ public final class FoodItem {
         this.proteinGrams = proteinGrams;
     }
 
-    // Overloaded constructor: protein unknown
     public FoodItem(String name, double calories) {
         this(name, calories, 0);
     }
