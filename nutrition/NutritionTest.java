@@ -8,7 +8,6 @@ import model.UnitSystem;
 import model.User;
 import wellbeing.Reminder;
 
-/** Stand-alone test of the nutrition package. Run: java -cp out nutrition.NutritionTest */
 public class NutritionTest {
     private static int passed = 0;
     private static int failed = 0;
@@ -18,7 +17,6 @@ public class NutritionTest {
         System.out.println((ok ? "PASS  " : "FAIL  ") + what);
     }
 
-    /** True if running the code throws IllegalArgumentException. */
     private static boolean rejects(Runnable code) {
         try {
             code.run();
