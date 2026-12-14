@@ -1,100 +1,30 @@
 package gui;
 
-import java.awt.BasicStroke;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.Graphics2D;
-import java.awt.Graphics;
-import java.awt.GraphicsEnvironment;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.LayoutManager;
-import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.awt.geom.Arc2D;
-import java.io.File;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.geom.*;
+import java.io.*;
+import java.time.*;
+import java.time.format.*;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JFileChooser;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JLayeredPane;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.JScrollBar;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.ListCellRenderer;
-import javax.swing.SwingUtilities;
+import java.util.function.*;
+import java.util.stream.*;
+import javax.swing.*;
 import javax.swing.Timer;
-import javax.swing.UIManager;
-import javax.swing.border.AbstractBorder;
-import javax.swing.border.Border;
-import javax.swing.plaf.basic.BasicComboBoxUI;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import activities.Activities.Activity;
-import activities.Activities.ActivityIntensity;
-import activities.Activities.ActivityTracker;
-import activities.Activities.Cycling;
-import activities.Activities.DistanceActivity;
-import activities.Activities.Running;
-import activities.Activities.StrengthTraining;
-import activities.Activities.Swimming;
-import activities.Activities.Walking;
-import app.App.DataManager;
-import app.App.Goal;
-import app.App.WellnessReport;
-import model.Model.Gender;
-import model.Model.UnitSystem;
-import model.Model.User;
-import nutrition.Nutrition.FoodItem;
-import nutrition.Nutrition.Meal;
-import nutrition.Nutrition.MealType;
-import nutrition.Nutrition.NutritionLog;
-import nutrition.Nutrition.WaterIntake;
-import wellbeing.Wellbeing.InvalidInputException;
-import wellbeing.Wellbeing.Mood;
-import wellbeing.Wellbeing.MoodEntry;
-import wellbeing.Wellbeing.SleepRecord;
+import javax.swing.border.*;
+import javax.swing.plaf.basic.*;
+import activities.Activities.*;
+import app.App.*;
+import model.Model.*;
+import nutrition.Nutrition.*;
+import wellbeing.Wellbeing.*;
 
 public final class Gui {
     private Gui() {
     }
 
-    public static void main(String[] args) {
-        WellnessApp.main(args);
-    }
+    public static void main(String[] args) { WellnessApp.main(args); }
 
     public static class WellnessApp extends JFrame {
         private final DataManager data = DataManager.getInstance();
@@ -122,9 +52,7 @@ public final class Gui {
             setLocationRelativeTo(null);
             addWindowListener(new WindowAdapter() {
                 @Override
-                public void windowClosing(WindowEvent e) {
-                    save();
-                }
+                public void windowClosing(WindowEvent e) { save(); }
             });
         }
 
@@ -155,15 +83,11 @@ public final class Gui {
                     problem = "Your old data was damaged and kept as " + bad.getName();
                 }
             }
-            if (!returning) {
-                data.createProfile(user);
-            }
+            if (!returning) { data.createProfile(user); }
             save();
             showMain();
             revalidate();
-            if (problem != null) {
-                error(problem);
-            } else {
+            if (problem != null) { error(problem); } else {
                 notice((returning ? "Welcome back, " : "Welcome, ") + user.getName() + "!");
             }
         }
@@ -185,10 +109,7 @@ public final class Gui {
             pages.put("Food & Water", new FoodPage(this));
             pages.put("Sleep & Mood", new WellbeingPage(this));
             pages.put("Reports", new ReportPage(this));
-            for (Map.Entry<String, Page> entry : pages.entrySet()) {
-                content.add(entry.getValue(), entry.getKey());
-            }
-
+            for (Map.Entry<String, Page> entry : pages.entrySet()) { content.add(entry.getValue(), entry.getKey()); }
             JPanel root = new JPanel(new BorderLayout());
             root.add(buildSidebar(), BorderLayout.WEST);
             root.add(content, BorderLayout.CENTER);
@@ -200,13 +121,10 @@ public final class Gui {
             JPanel side = new JPanel(new BorderLayout());
             side.setBackground(Theme.SIDEBAR);
             side.setPreferredSize(new Dimension(230, 0));
-
-            JPanel top = new JPanel();
-            top.setOpaque(false);
+            JPanel top = Theme.clear(new FlowLayout());
             top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
             top.setBorder(Theme.padding(26, 20, 10, 16));
-            JPanel logo = new JPanel(new BorderLayout(10, 0));
-            logo.setOpaque(false);
+            JPanel logo = Theme.clear(new BorderLayout(10, 0));
             logo.add(new Logo(), BorderLayout.WEST);
             logo.add(Theme.label("WellnessHub", Font.BOLD, 19, Color.WHITE), BorderLayout.CENTER);
             logo.setAlignmentX(LEFT_ALIGNMENT);
@@ -223,12 +141,9 @@ public final class Gui {
                 top.add(javax.swing.Box.createVerticalStrut(4));
             }
             side.add(top, BorderLayout.NORTH);
-
-            JPanel user = new JPanel(new BorderLayout(10, 0));
-            user.setOpaque(false);
+            JPanel user = Theme.clear(new BorderLayout(10, 0));
             user.setBorder(Theme.padding(14, 20, 22, 16));
-            JPanel names = new JPanel(new BorderLayout(0, 2));
-            names.setOpaque(false);
+            JPanel names = Theme.clear(new BorderLayout(0, 2));
             names.add(userName, BorderLayout.NORTH);
             names.add(userScore, BorderLayout.CENTER);
             user.add(new Avatar(), BorderLayout.WEST);
@@ -236,25 +151,9 @@ public final class Gui {
             JLabel signOut = Theme.label("Sign out", Font.BOLD, 13, Theme.SIDEBAR_TEXT);
             signOut.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             signOut.setBorder(Theme.padding(0, 20, 22, 16));
-            signOut.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    signOut();
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    signOut.setForeground(Color.WHITE);
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    signOut.setForeground(Theme.SIDEBAR_TEXT);
-                }
-            });
+            Theme.onMouse(signOut, this::signOut, on -> signOut.setForeground(on ? Color.WHITE : Theme.SIDEBAR_TEXT));
             user.setBorder(Theme.padding(14, 20, 12, 16));
-            JPanel bottom = new JPanel(new BorderLayout());
-            bottom.setOpaque(false);
+            JPanel bottom = Theme.clear(new BorderLayout());
             bottom.add(user, BorderLayout.CENTER);
             bottom.add(signOut, BorderLayout.SOUTH);
             side.add(bottom, BorderLayout.SOUTH);
@@ -266,46 +165,29 @@ public final class Gui {
             current = pages.get(name);
             current.refresh();
             cards.show(content, name);
-            for (NavItem item : navItems) {
-                item.setActive(item.name.equals(name));
-            }
+            for (NavItem item : navItems) { item.setActive(item.name.equals(name)); }
         }
 
         void changed(String message) {
             save();
-            if (current != null) {
-                current.refresh();
-            }
+            if (current != null) { current.refresh(); }
             updateUserBox();
             notice(message);
         }
 
         private void updateUserBox() {
-            if (!data.hasProfile()) {
-                return;
-            }
+            if (!data.hasProfile()) { return; }
             userName.setText(data.getUser().getName());
             userScore.setText(String.format("Today's score: %.0f / 100", data.getDailyScore()));
             repaint();
         }
 
-        void notice(String message) {
-            toast.show(message, false);
-        }
-
-        void error(String message) {
-            toast.show(message, true);
-        }
+        void notice(String message) { toast.show(message, false); }
+        void error(String message) { toast.show(message, true); }
 
         private void save() {
-            if (!data.hasProfile()) {
-                return;
-            }
-            try {
-                data.save();
-            } catch (IOException e) {
-                error("Could not save your data: " + e.getMessage());
-            }
+            if (!data.hasProfile()) { return; }
+            try { data.save(); } catch (IOException e) { error("Could not save your data: " + e.getMessage()); }
         }
 
         private class NavItem extends JPanel {
@@ -324,24 +206,7 @@ public final class Gui {
                 JLabel label = Theme.label(name, Font.BOLD, 14, Theme.SIDEBAR_TEXT);
                 label.setBorder(Theme.padding(0, 18, 0, 0));
                 add(label, BorderLayout.CENTER);
-                addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
-                        open(NavItem.this.name);
-                    }
-
-                    @Override
-                    public void mouseEntered(MouseEvent e) {
-                        hover = true;
-                        repaint();
-                    }
-
-                    @Override
-                    public void mouseExited(MouseEvent e) {
-                        hover = false;
-                        repaint();
-                    }
-                });
+                Theme.onMouse(this, () -> open(NavItem.this.name), on -> { hover = on; repaint(); });
             }
 
             void setActive(boolean value) {
@@ -358,18 +223,13 @@ public final class Gui {
                     g2.setColor(active ? new Color(0x1E4A4F) : Theme.SIDEBAR_HOVER);
                     g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
                 }
-                if (active) {
-                    g2.setColor(Theme.ACCENT);
-                    g2.fillRoundRect(6, 11, 4, getHeight() - 22, 4, 4);
-                }
+                if (active) { g2.setColor(Theme.ACCENT); g2.fillRoundRect(6, 11, 4, getHeight() - 22, 4, 4); }
                 g2.dispose();
             }
         }
 
         private static class Logo extends JComponent {
-            Logo() {
-                setPreferredSize(new Dimension(32, 32));
-            }
+            Logo() { setPreferredSize(new Dimension(32, 32)); }
 
             @Override
             protected void paintComponent(Graphics g) {
@@ -388,9 +248,7 @@ public final class Gui {
         }
 
         private class Avatar extends JComponent {
-            Avatar() {
-                setPreferredSize(new Dimension(38, 38));
-            }
+            Avatar() { setPreferredSize(new Dimension(38, 38)); }
 
             @Override
             protected void paintComponent(Graphics g) {
@@ -426,7 +284,6 @@ public final class Gui {
         public static final Color DANGER = new Color(0xE05A4F);
         public static final Color BLUE = new Color(0x3B82F6);
         public static final Color PURPLE = new Color(0x8B5CF6);
-
         private static final String FAMILY = pickFamily();
 
         private Theme() {
@@ -437,16 +294,12 @@ public final class Gui {
                     GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
             for (String name : new String[] {"Segoe UI", "SF Pro Text", "Inter", "Roboto", "Noto Sans", "Ubuntu",
                     "Helvetica Neue", "DejaVu Sans"}) {
-                if (installed.contains(name)) {
-                    return name;
-                }
+                if (installed.contains(name)) { return name; }
             }
             return Font.SANS_SERIF;
         }
 
-        public static Font font(int style, float size) {
-            return new Font(FAMILY, style, Math.round(size));
-        }
+        public static Font font(int style, float size) { return new Font(FAMILY, style, Math.round(size)); }
 
         public static void install() {
             Font base = font(Font.PLAIN, 14);
@@ -471,9 +324,7 @@ public final class Gui {
         }
 
         public static Color scoreColor(double score) {
-            if (score >= 70) {
-                return ACCENT;
-            }
+            if (score >= 70) { return ACCENT; }
             return score >= 50 ? WARNING : DANGER;
         }
 
@@ -484,13 +335,8 @@ public final class Gui {
             return label;
         }
 
-        public static JLabel title(String text) {
-            return label(text, Font.BOLD, 16, TEXT);
-        }
-
-        public static JLabel muted(String text) {
-            return label(text, Font.PLAIN, 13, MUTED);
-        }
+        public static JLabel title(String text) { return label(text, Font.BOLD, 16, TEXT); }
+        public static JLabel muted(String text) { return label(text, Font.PLAIN, 13, MUTED); }
 
         public static JButton primaryButton(String text) {
             return new FlatButton(text, ACCENT, ACCENT_DARK, Color.WHITE);
@@ -503,10 +349,7 @@ public final class Gui {
         public static JTextField field(String placeholder) {
             JTextField field = new JTextField() {
                 @Override
-                protected void paintComponent(Graphics g) {
-                    super.paintComponent(g);
-                    paintHint(this, g, placeholder);
-                }
+                protected void paintComponent(Graphics g) { super.paintComponent(g); paintHint(this, g, placeholder); }
             };
             decorate(field);
             return field;
@@ -515,9 +358,7 @@ public final class Gui {
         private static void paintHint(JTextField field, Graphics g, String placeholder) {
             Object custom = field.getClientProperty("placeholder");
             String hint = custom != null ? custom.toString() : placeholder;
-            if (field.getDocument().getLength() > 0 || field.isFocusOwner() || hint == null) {
-                return;
-            }
+            if (field.getDocument().getLength() > 0 || field.isFocusOwner() || hint == null) { return; }
             Graphics2D g2 = (Graphics2D) g.create();
             smooth(g2);
             g2.setColor(new Color(0xA3B1B8));
@@ -538,9 +379,7 @@ public final class Gui {
                 }
 
                 @Override
-                public void focusLost(java.awt.event.FocusEvent e) {
-                    field.setBorder(new RoundBorder(BORDER, 10, 1));
-                }
+                public void focusLost(java.awt.event.FocusEvent e) { field.setBorder(new RoundBorder(BORDER, 10, 1)); }
             });
         }
 
@@ -570,9 +409,7 @@ public final class Gui {
         }
 
         public static String display(Object value) {
-            if (value == null) {
-                return "";
-            }
+            if (value == null) { return ""; }
             if (value instanceof Enum) {
                 String name = ((Enum<?>) value).name().replace('_', ' ').toLowerCase();
                 return Character.toUpperCase(name.charAt(0)) + name.substring(1);
@@ -625,15 +462,10 @@ public final class Gui {
             }
 
             @Override
-            public Insets getBorderInsets(Component c) {
-                return new Insets(7, 12, 7, 12);
-            }
+            public Insets getBorderInsets(Component c) { return new Insets(7, 12, 7, 12); }
 
             @Override
-            public Insets getBorderInsets(Component c, Insets insets) {
-                insets.set(7, 12, 7, 12);
-                return insets;
-            }
+            public Insets getBorderInsets(Component c, Insets insets) { insets.set(7, 12, 7, 12); return insets; }
         }
 
         public static class FlatButton extends JButton {
@@ -653,19 +485,7 @@ public final class Gui {
                 setOpaque(false);
                 setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 setBorder(BorderFactory.createEmptyBorder(9, 18, 9, 18));
-                addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseEntered(MouseEvent e) {
-                        over = true;
-                        repaint();
-                    }
-
-                    @Override
-                    public void mouseExited(MouseEvent e) {
-                        over = false;
-                        repaint();
-                    }
-                });
+                onMouse(this, null, on -> { over = on; repaint(); });
             }
 
             @Override
@@ -717,9 +537,7 @@ public final class Gui {
                 c.setFont(comboBox.getFont());
                 c.setForeground(comboBox.isEnabled() ? TEXT : new Color(0xA3B1B8));
                 c.setBackground(comboBox.isEnabled() ? Color.WHITE : BACKGROUND);
-                if (c instanceof JComponent) {
-                    ((JComponent) c).setOpaque(false);
-                }
+                if (c instanceof JComponent) { ((JComponent) c).setOpaque(false); }
                 currentValuePane.paintComponent(g, c, comboBox, bounds.x, bounds.y, bounds.width, bounds.height, false);
             }
 
@@ -739,14 +557,10 @@ public final class Gui {
             }
 
             @Override
-            protected JButton createDecreaseButton(int orientation) {
-                return zeroButton();
-            }
+            protected JButton createDecreaseButton(int orientation) { return zeroButton(); }
 
             @Override
-            protected JButton createIncreaseButton(int orientation) {
-                return zeroButton();
-            }
+            protected JButton createIncreaseButton(int orientation) { return zeroButton(); }
 
             private JButton zeroButton() {
                 JButton b = new JButton();
@@ -760,20 +574,45 @@ public final class Gui {
 
             @Override
             protected void paintThumb(Graphics g, JComponent c, java.awt.Rectangle r) {
-                if (r.isEmpty()) {
-                    return;
-                }
+                if (r.isEmpty()) { return; }
                 Graphics2D g2 = (Graphics2D) g.create();
                 smooth(g2);
                 g2.setColor(isDragging ? new Color(0xA7B4BA) : thumbColor);
-                boolean vertical = ((JScrollBar) c).getOrientation() == JScrollBar.VERTICAL;
-                if (vertical) {
-                    g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
-                } else {
-                    g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
-                }
+                g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
                 g2.dispose();
             }
+        }
+
+        public static JPanel clear(LayoutManager layout) {
+            JPanel panel = new JPanel(layout);
+            panel.setOpaque(false);
+            return panel;
+        }
+
+        public static JPanel columns(JComponent left, JComponent right, double leftWeight) {
+            JPanel panel = clear(new GridBagLayout());
+            GridBagConstraints c = new GridBagConstraints();
+            c.fill = GridBagConstraints.BOTH;
+            c.weighty = 1;
+            c.weightx = leftWeight;
+            panel.add(left, c);
+            c.weightx = 1 - leftWeight;
+            c.insets = new Insets(0, 14, 0, 0);
+            panel.add(right, c);
+            return panel;
+        }
+
+        public static void onMouse(Component c, Runnable click, Consumer<Boolean> hover) {
+            c.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) { if (click != null) { click.run(); } }
+
+                @Override
+                public void mouseEntered(MouseEvent e) { if (hover != null) { hover.accept(true); } }
+
+                @Override
+                public void mouseExited(MouseEvent e) { if (hover != null) { hover.accept(false); } }
+            });
         }
 
         public static Border padding(int top, int left, int bottom, int right) {
@@ -791,9 +630,7 @@ public final class Gui {
             setBorder(Theme.padding(18 + SHADOW / 2, 20 + SHADOW / 2, 18 + SHADOW, 20 + SHADOW / 2));
         }
 
-        public Card() {
-            this(new BorderLayout(0, 12));
-        }
+        public Card() { this(new BorderLayout(0, 12)); }
 
         public static Card titled(String title, JComponent content) {
             Card card = new Card();
@@ -810,9 +647,7 @@ public final class Gui {
             for (int i = 0; i < items.length; i++) {
                 items[i].setAlignmentX(LEFT_ALIGNMENT);
                 panel.add(items[i]);
-                if (i < items.length - 1) {
-                    panel.add(javax.swing.Box.createVerticalStrut(gap));
-                }
+                if (i < items.length - 1) { panel.add(javax.swing.Box.createVerticalStrut(gap)); }
             }
             return panel;
         }
@@ -845,20 +680,16 @@ public final class Gui {
             super(new BorderLayout());
             this.app = app;
             setBackground(Theme.BACKGROUND);
-
             JLabel heading = Theme.label(title, Font.BOLD, 26, Theme.TEXT);
             subtitle = Theme.muted(subtitleText);
-            JPanel header = new JPanel();
-            header.setOpaque(false);
+            JPanel header = Theme.clear(new FlowLayout());
             header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
             header.add(heading);
             header.add(javax.swing.Box.createVerticalStrut(4));
             header.add(subtitle);
             header.setBorder(Theme.padding(26, 30, 14, 30));
             add(header, BorderLayout.NORTH);
-
-            body = new JPanel();
-            body.setOpaque(false);
+            body = Theme.clear(new FlowLayout());
             body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
             body.setBorder(Theme.padding(4, 26, 26, 26));
             JPanel holder = new WidthTracking();
@@ -870,32 +701,21 @@ public final class Gui {
 
         protected void addSection(JComponent section) {
             section.setAlignmentX(LEFT_ALIGNMENT);
-            if (body.getComponentCount() > 0) {
-                body.add(javax.swing.Box.createVerticalStrut(14));
-            }
+            if (body.getComponentCount() > 0) { body.add(javax.swing.Box.createVerticalStrut(14)); }
             body.add(section);
         }
 
-        protected void setSubtitle(String text) {
-            subtitle.setText(text);
-        }
-
+        protected void setSubtitle(String text) { subtitle.setText(text); }
         public abstract void refresh();
 
         private static class WidthTracking extends JPanel implements javax.swing.Scrollable {
-            WidthTracking() {
-                super(new BorderLayout());
-            }
+            WidthTracking() { super(new BorderLayout()); }
 
             @Override
-            public java.awt.Dimension getPreferredScrollableViewportSize() {
-                return getPreferredSize();
-            }
+            public java.awt.Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
 
             @Override
-            public int getScrollableUnitIncrement(java.awt.Rectangle r, int orientation, int direction) {
-                return 16;
-            }
+            public int getScrollableUnitIncrement(java.awt.Rectangle r, int orientation, int direction) { return 16; }
 
             @Override
             public int getScrollableBlockIncrement(java.awt.Rectangle r, int orientation, int direction) {
@@ -903,14 +723,10 @@ public final class Gui {
             }
 
             @Override
-            public boolean getScrollableTracksViewportWidth() {
-                return true;
-            }
+            public boolean getScrollableTracksViewportWidth() { return true; }
 
             @Override
-            public boolean getScrollableTracksViewportHeight() {
-                return false;
-            }
+            public boolean getScrollableTracksViewportHeight() { return false; }
         }
     }
 
@@ -924,9 +740,7 @@ public final class Gui {
             setOpaque(false);
         }
 
-        public Form field(String label, JComponent input) {
-            return field(label, input, 1);
-        }
+        public Form field(String label, JComponent input) { return field(label, input, 1); }
 
         public Form field(String label, JComponent input, int span) {
             int col = count % columns;
@@ -955,9 +769,7 @@ public final class Gui {
                     throw new IllegalArgumentException(name + " must be between " + clean(min) + " and " + clean(max) + ".");
                 }
                 return value;
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(name + " must be a number.");
-            }
+            } catch (NumberFormatException e) { throw new IllegalArgumentException(name + " must be a number."); }
         }
 
         public static int whole(JTextField field, String name, int min, int max) {
@@ -967,16 +779,12 @@ public final class Gui {
                     throw new IllegalArgumentException(name + " must be between " + min + " and " + max + ".");
                 }
                 return value;
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(name + " must be a whole number.");
-            }
+            } catch (NumberFormatException e) { throw new IllegalArgumentException(name + " must be a whole number."); }
         }
 
         public static LocalDate date(JTextField field) {
             String text = field.getText().trim();
-            if (text.isEmpty()) {
-                return LocalDate.now();
-            }
+            if (text.isEmpty()) { return LocalDate.now(); }
             try {
                 LocalDate date = LocalDate.parse(text);
                 if (date.isAfter(LocalDate.now())) {
@@ -997,8 +805,7 @@ public final class Gui {
         public Hero() {
             super(new GridBagLayout());
             setPreferredSize(new Dimension(380, 0));
-            JPanel text = Card.stack(10,
-                    Theme.label("WellnessHub", Font.BOLD, 34, Color.WHITE),
+            JPanel text = Card.stack(10, Theme.label("WellnessHub", Font.BOLD, 34, Color.WHITE),
                     Theme.label("Track your activity, food, water,", Font.PLAIN, 16, new Color(0xCFE8E1)),
                     Theme.label("sleep and mood in one place.", Font.PLAIN, 16, new Color(0xCFE8E1)));
             add(text);
@@ -1049,7 +856,6 @@ public final class Gui {
             float d = Math.min(getWidth(), getHeight()) - 2 * pad;
             float x = (getWidth() - d) / 2;
             float y = (getHeight() - d) / 2;
-
             g2.setStroke(new BasicStroke(stroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(Theme.TRACK);
             g2.draw(new Arc2D.Float(x, y, d, d, 0, 360, Arc2D.OPEN));
@@ -1077,10 +883,7 @@ public final class Gui {
         private double percent;
         private Color color = Theme.ACCENT;
 
-        public ProgressLine() {
-            setPreferredSize(new Dimension(200, 10));
-            setMinimumSize(new Dimension(60, 10));
-        }
+        public ProgressLine() { setPreferredSize(new Dimension(200, 10)); setMinimumSize(new Dimension(60, 10)); }
 
         public void setValue(double percent, Color color) {
             this.percent = Math.max(0, Math.min(100, percent));
@@ -1097,10 +900,7 @@ public final class Gui {
             g2.setColor(Theme.TRACK);
             g2.fillRoundRect(0, y, getWidth(), h, h, h);
             int filled = (int) Math.round(getWidth() * percent / 100);
-            if (filled > 0) {
-                g2.setColor(color);
-                g2.fillRoundRect(0, y, Math.max(filled, h), h, h, h);
-            }
+            if (filled > 0) { g2.setColor(color); g2.fillRoundRect(0, y, Math.max(filled, h), h, h, h); }
             g2.dispose();
         }
     }
@@ -1118,8 +918,7 @@ public final class Gui {
             super(new BorderLayout(12, 2));
             this.texts = texts;
             this.dotColor = dotColor;
-            JPanel middle = new JPanel(new BorderLayout(0, 2));
-            middle.setOpaque(false);
+            JPanel middle = Theme.clear(new BorderLayout(0, 2));
             middle.add(title, BorderLayout.NORTH);
             middle.add(detail, BorderLayout.CENTER);
             add(middle, BorderLayout.CENTER);
@@ -1150,10 +949,7 @@ public final class Gui {
             }
             g2.setColor(Theme.BORDER);
             g2.drawLine(12, getHeight() - 1, getWidth() - 12, getHeight() - 1);
-            if (dot != null) {
-                g2.setColor(dot);
-                g2.fillOval(14, getHeight() / 2 - 5, 10, 10);
-            }
+            if (dot != null) { g2.setColor(dot); g2.fillOval(14, getHeight() / 2 - 5, 10, 10); }
             g2.dispose();
             super.paintComponent(g);
         }
@@ -1239,10 +1035,7 @@ public final class Gui {
                 height.repaint();
             });
 
-            Form form = new Form(2)
-                    .field("NAME", name)
-                    .field("AGE", age)
-                    .field("GENDER", gender)
+            Form form = new Form(2) .field("NAME", name) .field("AGE", age) .field("GENDER", gender)
                     .field("UNITS", units)
                     .field("WEIGHT", weight)
                     .field("HEIGHT", height)
@@ -1251,32 +1044,24 @@ public final class Gui {
             JButton create = Theme.primaryButton("Continue");
             create.addActionListener(e -> {
                 try {
-                    if (name.getText().isBlank()) {
-                        throw new IllegalArgumentException("Please enter your name.");
-                    }
+                    if (name.getText().isBlank()) { throw new IllegalArgumentException("Please enter your name."); }
                     String goalText = goal.getText().isBlank() ? "Stay healthy" : goal.getText().trim();
                     User user = new User(name.getText().trim(), Form.whole(age, "Age", 1, 120),
                             (Gender) gender.getSelectedItem(), (UnitSystem) units.getSelectedItem(),
                             Form.number(weight, "Weight", 1, 1000), Form.number(height, "Height", 1, 300), goalText);
                     app.enter(user);
-                } catch (IllegalArgumentException ex) {
-                    app.error(ex.getMessage());
-                }
+                } catch (IllegalArgumentException ex) { app.error(ex.getMessage()); }
             });
 
-            JPanel buttonRow = new JPanel(new BorderLayout());
-            buttonRow.setOpaque(false);
+            JPanel buttonRow = Theme.clear(new BorderLayout());
             buttonRow.add(create, BorderLayout.WEST);
-
             Card card = new Card(new BorderLayout(0, 16));
-            JPanel head = Card.stack(6,
-                    Theme.label("Tell us about you", Font.BOLD, 24, Theme.TEXT),
+            JPanel head = Card.stack(6, Theme.label("Tell us about you", Font.BOLD, 24, Theme.TEXT),
                     Theme.muted("Enter your details to start. Your saved history is matched by your name."));
             card.add(head, BorderLayout.NORTH);
             card.add(form, BorderLayout.CENTER);
             card.add(buttonRow, BorderLayout.SOUTH);
             card.setPreferredSize(new java.awt.Dimension(540, 540));
-
             JPanel right = new JPanel(new GridBagLayout());
             right.setBackground(Theme.BACKGROUND);
             right.add(card);
@@ -1286,9 +1071,7 @@ public final class Gui {
 
         private void useAsDefaultButton(JButton button) {
             addHierarchyListener(e -> {
-                if (getRootPane() != null) {
-                    getRootPane().setDefaultButton(button);
-                }
+                if (getRootPane() != null) { getRootPane().setDefaultButton(button); }
             });
         }
 
@@ -1313,17 +1096,13 @@ public final class Gui {
 
         public DashboardPage(WellnessApp app) {
             super(app, "Dashboard", "");
-
-            JPanel top = new JPanel(new GridLayout(1, 3, 14, 0));
-            top.setOpaque(false);
+            JPanel top = Theme.clear(new GridLayout(1, 3, 14, 0));
             top.add(scoreCard("Today's score", todayRing, todayRating, "Sleep, mood, food and water today"));
             top.add(scoreCard("This week", weekRing, weekRating, "Sleep and mood this week, plus your goals"));
             top.add(profileCard());
             top.setPreferredSize(new Dimension(0, 230));
             addSection(top);
-
-            JPanel statRow = new JPanel(new GridLayout(1, 4, 14, 0));
-            statRow.setOpaque(false);
+            JPanel statRow = Theme.clear(new GridLayout(1, 4, 14, 0));
             String[] names = {"Active this week", "Burned this week", "Eaten today", "Water today"};
             Color[] colors = {Theme.ACCENT, Theme.WARNING, Theme.PURPLE, Theme.BLUE};
             for (int i = 0; i < 4; i++) {
@@ -1331,20 +1110,10 @@ public final class Gui {
                 statRow.add(statCard(names[i], stats[i], colors[i]));
             }
             addSection(statRow);
-
             goalRows.setOpaque(false);
             reminderRows.setOpaque(false);
             reminderRows.setLayout(new javax.swing.BoxLayout(reminderRows, javax.swing.BoxLayout.Y_AXIS));
-            JPanel bottom = new JPanel(new GridBagLayout());
-            bottom.setOpaque(false);
-            GridBagConstraints c = new GridBagConstraints();
-            c.fill = GridBagConstraints.BOTH;
-            c.weighty = 1;
-            c.weightx = 0.62;
-            bottom.add(Card.titled("Goals", goalRows), c);
-            c.weightx = 0.38;
-            c.insets = new Insets(0, 14, 0, 0);
-            bottom.add(Card.titled("Reminders", reminderRows), c);
+            JPanel bottom = Theme.columns(Card.titled("Goals", goalRows), Card.titled("Reminders", reminderRows), 0.62);
             addSection(bottom);
         }
 
@@ -1352,8 +1121,7 @@ public final class Gui {
             Card card = new Card(new BorderLayout(16, 0));
             JLabel hintLabel = Theme.muted("<html>" + hint + "</html>");
             JPanel text = Card.stack(8, Theme.title(title), rating, hintLabel);
-            JPanel wrap = new JPanel(new GridBagLayout());
-            wrap.setOpaque(false);
+            JPanel wrap = Theme.clear(new GridBagLayout());
             wrap.add(text);
             card.add(ring, BorderLayout.WEST);
             card.add(wrap, BorderLayout.CENTER);
@@ -1362,8 +1130,7 @@ public final class Gui {
 
         private Card profileCard() {
             Card card = new Card(new BorderLayout(0, 10));
-            JPanel bmiRow = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
-            bmiRow.setOpaque(false);
+            JPanel bmiRow = Theme.clear(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
             bmiRow.add(bmiValue);
             bmiRow.add(javax.swing.Box.createHorizontalStrut(10));
             bmiRow.add(bmiChip);
@@ -1395,18 +1162,15 @@ public final class Gui {
             todayRating.setForeground(Theme.scoreColor(today));
             weekRating.setText(capital(WellnessReport.rating(week)));
             weekRating.setForeground(Theme.scoreColor(week));
-
             bmiValue.setText(String.format("%.1f", user.getBMI()));
             bmiChip.set(Theme.display(user.getBMICategory()), bmiColor(user.getBMICategory().name()));
             profileLine.setText(String.format("%s, %d  ·  %.1f %s  ·  %.1f %s", user.getName(), user.getAge(),
                     user.getWeight(), user.getUnits().getWeightUnit(), user.getHeight(), user.getUnits().getHeightUnit()));
             goalLine.setText("Goal: " + user.getGoal());
-
             stats[0].setText(data.getActivityTracker().getMinutesThisWeek() + " min");
             stats[1].setText(String.format("%.0f kcal", data.getCaloriesBurnedThisWeek()));
             stats[2].setText(String.format("%.0f kcal", data.getNutritionLog().getTotalCalories()));
             stats[3].setText(data.getWaterIntake().getGlasses() + " / " + data.getWaterIntake().getTargetGlasses());
-
             fillGoals();
             fillReminders();
             revalidate();
@@ -1429,14 +1193,12 @@ public final class Gui {
                 name.setMinimumSize(new Dimension(170, 42));
                 c.gridx = 0;
                 goalRows.add(name, c);
-
                 ProgressLine bar = new ProgressLine();
                 bar.setValue(goal.getProgressPercent(), goal.isAchieved() ? Theme.ACCENT : Theme.BLUE);
                 c.gridx = 1;
                 c.weightx = 1;
                 c.fill = GridBagConstraints.HORIZONTAL;
                 goalRows.add(bar, c);
-
                 JLabel percent = Theme.label(String.format("%.0f%%", goal.getProgressPercent()), Font.BOLD, 14, Theme.TEXT);
                 percent.setPreferredSize(new Dimension(46, 20));
                 percent.setMinimumSize(new Dimension(46, 20));
@@ -1444,21 +1206,17 @@ public final class Gui {
                 c.weightx = 0;
                 c.fill = GridBagConstraints.NONE;
                 goalRows.add(percent, c);
-
                 JTextField target = Theme.field("target");
                 target.setPreferredSize(new Dimension(84, 36));
                 target.setMinimumSize(new Dimension(84, 36));
                 c.gridx = 3;
                 goalRows.add(target, c);
-
                 JButton set = Theme.secondaryButton("Set");
                 set.addActionListener(e -> {
                     try {
                         data.setGoalTarget(goal.getType(), Form.number(target, "Target", 1, 100000));
                         app.changed(goal.getType().getDisplayName() + " target updated");
-                    } catch (IllegalArgumentException ex) {
-                        app.error(ex.getMessage());
-                    }
+                    } catch (IllegalArgumentException ex) { app.error(ex.getMessage()); }
                 });
                 c.gridx = 4;
                 c.insets = new Insets(8, 0, 8, 0);
@@ -1469,12 +1227,9 @@ public final class Gui {
         private void fillReminders() {
             reminderRows.removeAll();
             List<String> messages = data.getReminderMessages();
-            if (messages.isEmpty()) {
-                reminderRows.add(Theme.muted("Nothing to fix today - keep it up!"));
-            }
+            if (messages.isEmpty()) { reminderRows.add(Theme.muted("Nothing to fix today - keep it up!")); }
             for (String message : messages) {
-                JPanel row = new JPanel(new BorderLayout(10, 0));
-                row.setOpaque(false);
+                JPanel row = Theme.clear(new BorderLayout(10, 0));
                 row.add(new Dot(Theme.WARNING), BorderLayout.WEST);
                 JLabel text = Theme.label("<html>" + message + "</html>", Font.PLAIN, 14, Theme.TEXT);
                 text.setVerticalAlignment(JLabel.TOP);
@@ -1487,26 +1242,18 @@ public final class Gui {
 
         private static Color bmiColor(String category) {
             switch (category) {
-                case "NORMAL":
-                    return Theme.ACCENT;
-                case "OVERWEIGHT":
-                    return Theme.WARNING;
-                default:
-                    return Theme.DANGER;
+                case "NORMAL": return Theme.ACCENT;
+                case "OVERWEIGHT": return Theme.WARNING;
+                default: return Theme.DANGER;
             }
         }
 
-        private static String capital(String text) {
-            return Character.toUpperCase(text.charAt(0)) + text.substring(1);
-        }
+        private static String capital(String text) { return Character.toUpperCase(text.charAt(0)) + text.substring(1); }
 
         private static class Dot extends JComponent {
             private final Color color;
 
-            Dot(Color color) {
-                this.color = color;
-                setPreferredSize(new Dimension(12, 12));
-            }
+            Dot(Color color) { this.color = color; setPreferredSize(new Dimension(12, 12)); }
 
             @Override
             protected void paintComponent(Graphics g) {
@@ -1521,10 +1268,7 @@ public final class Gui {
         static class Chip extends JLabel {
             private Color color = Theme.ACCENT;
 
-            Chip() {
-                setFont(Theme.font(Font.BOLD, 12));
-                setBorder(Theme.padding(4, 10, 4, 10));
-            }
+            Chip() { setFont(Theme.font(Font.BOLD, 12)); setBorder(Theme.padding(4, 10, 4, 10)); }
 
             void set(String text, Color color) {
                 this.color = color;
@@ -1565,55 +1309,34 @@ public final class Gui {
             type.addActionListener(e -> updateFields());
             updateFields();
 
-            Form form = new Form(2)
-                    .field("ACTIVITY", type)
-                    .field("DATE", date)
-                    .field("DURATION (MINUTES)", minutes)
+            Form form = new Form(2) .field("ACTIVITY", type) .field("DATE", date) .field("DURATION (MINUTES)", minutes)
                     .field("DISTANCE (KM)", distance)
                     .field("INTENSITY", intensity);
             JButton add = Theme.primaryButton("Add activity");
             add.addActionListener(e -> addActivity());
-            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-            buttons.setOpaque(false);
+            JPanel buttons = Theme.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
             buttons.add(add);
             Card formCard = new Card(new BorderLayout(0, 14));
             formCard.add(Theme.title("Log an activity"), BorderLayout.NORTH);
             formCard.add(form, BorderLayout.CENTER);
             formCard.add(buttons, BorderLayout.SOUTH);
-
             Card weekCard = new Card(new BorderLayout(0, 14));
             weekCard.add(Theme.title("This week"), BorderLayout.NORTH);
-            JPanel ringWrap = new JPanel(new GridBagLayout());
-            ringWrap.setOpaque(false);
+            JPanel ringWrap = Theme.clear(new GridBagLayout());
             ringWrap.add(weekRing);
             weekCard.add(ringWrap, BorderLayout.CENTER);
             weekCard.add(Card.stack(4, weekText, kcalText), BorderLayout.SOUTH);
-
-            JPanel top = new JPanel(new GridBagLayout());
-            top.setOpaque(false);
-            GridBagConstraints c = new GridBagConstraints();
-            c.fill = GridBagConstraints.BOTH;
-            c.weighty = 1;
-            c.weightx = 0.65;
-            top.add(formCard, c);
-            c.weightx = 0.35;
-            c.insets = new Insets(0, 14, 0, 0);
-            top.add(weekCard, c);
+            JPanel top = Theme.columns(formCard, weekCard, 0.65);
             addSection(top);
-
             list.setCellRenderer(new RowRenderer<>(this::describe, this::colorOf));
             JButton remove = Theme.secondaryButton("Remove selected");
             remove.addActionListener(e -> {
                 Activity selected = list.getSelectedValue();
-                if (selected == null) {
-                    app.error("Select an activity in the list first.");
-                    return;
-                }
+                if (selected == null) { app.error("Select an activity in the list first."); return; }
                 data.getActivityTracker().removeActivity(selected.getActivityId());
                 app.changed(selected.getName() + " removed");
             });
-            JPanel listHead = new JPanel(new BorderLayout());
-            listHead.setOpaque(false);
+            JPanel listHead = Theme.clear(new BorderLayout());
             listHead.add(Theme.title("All activities"), BorderLayout.WEST);
             listHead.add(remove, BorderLayout.EAST);
             Card listCard = new Card(new BorderLayout(0, 10));
@@ -1658,9 +1381,7 @@ public final class Gui {
                 date.setText(LocalDate.now().toString());
                 app.changed(String.format("%s added - %.0f kcal burned", activity.getName(),
                         activity.calculateCalories(data.getUser())));
-            } catch (IllegalArgumentException e) {
-                app.error(e.getMessage());
-            }
+            } catch (IllegalArgumentException e) { app.error(e.getMessage()); }
         }
 
         private String[] describe(Activity a) {
@@ -1670,26 +1391,18 @@ public final class Gui {
                 extra = String.format("%.2f km  ·  %.1f km/h", d.getDistanceKm(), d.getAverageSpeedKmh());
             } else if (a instanceof Swimming) {
                 extra = Theme.display(((Swimming) a).getIntensity()) + " intensity";
-            } else {
-                extra = Theme.display(((StrengthTraining) a).getIntensity()) + " intensity";
-            }
-            return new String[] {a.getName(),
-                    a.getDate() + "  ·  " + a.getDurationMinutes() + " min  ·  " + extra,
+            } else { extra = Theme.display(((StrengthTraining) a).getIntensity()) + " intensity"; }
+            return new String[] {a.getName(), a.getDate() + "  ·  " + a.getDurationMinutes() + " min  ·  " + extra,
                     String.format("%.0f kcal", a.calculateCalories(data.getUser()))};
         }
 
         private Color colorOf(Activity a) {
             switch (a.getName()) {
-                case "Running":
-                    return Theme.DANGER;
-                case "Walking":
-                    return Theme.ACCENT;
-                case "Cycling":
-                    return Theme.WARNING;
-                case "Swimming":
-                    return Theme.BLUE;
-                default:
-                    return Theme.PURPLE;
+                case "Running": return Theme.DANGER;
+                case "Walking": return Theme.ACCENT;
+                case "Cycling": return Theme.WARNING;
+                case "Swimming": return Theme.BLUE;
+                default: return Theme.PURPLE;
             }
         }
 
@@ -1700,16 +1413,13 @@ public final class Gui {
             all.sort((a, b) -> b.getDate().compareTo(a.getDate()));
             list.setListData(all.toArray(new Activity[0]));
             list.setVisibleRowCount(Math.max(3, all.size()));
-
             int done = tracker.getMinutesThisWeek();
             int goal = tracker.getWeeklyGoalMinutes();
             double percent = 100.0 * done / goal;
             weekRing.setValue(percent, percent >= 100 ? Theme.ACCENT : Theme.BLUE, done + "", "of " + goal + " min");
             weekText.setText(done >= goal ? "Weekly goal reached!" : (goal - done) + " min left this week");
             kcalText.setText(String.format("%.0f kcal burned in the last 7 days", data.getCaloriesBurnedThisWeek()));
-            if (all.isEmpty()) {
-                list.setListData(new Activity[0]);
-            }
+            if (all.isEmpty()) { list.setListData(new Activity[0]); }
             list.setPreferredSize(null);
             list.setMinimumSize(new Dimension(0, 60));
         }
@@ -1734,17 +1444,13 @@ public final class Gui {
 
         public FoodPage(WellnessApp app) {
             super(app, "Food & Water", "Build a meal food by food, then save it. Tap a button for each glass of water.");
-
             draftList.setModel(draft);
             draftList.setCellRenderer(new RowRenderer<>(f -> new String[] {f.getName(),
                     String.format("%.0f g protein", f.getProteinGrams()), String.format("%.0f kcal", f.getCalories())},
                     f -> Theme.PURPLE));
             draftList.setVisibleRowCount(3);
 
-            Form form = new Form(2)
-                    .field("MEAL", mealType)
-                    .field("FOOD", food)
-                    .field("CALORIES", calories)
+            Form form = new Form(2) .field("MEAL", mealType) .field("FOOD", food) .field("CALORIES", calories)
                     .field("PROTEIN", protein);
             JButton addFood = Theme.secondaryButton("+ Add food");
             addFood.addActionListener(e -> addFood());
@@ -1755,54 +1461,37 @@ public final class Gui {
                 draft.clear();
                 updateDraftTotal();
             });
-            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-            buttons.setOpaque(false);
+            JPanel buttons = Theme.clear(new FlowLayout(FlowLayout.LEFT, 8, 0));
             buttons.add(addFood);
             buttons.add(saveMeal);
             buttons.add(clear);
-
             Card mealCard = new Card(new BorderLayout(0, 12));
             mealCard.add(Theme.title("Add a meal"), BorderLayout.NORTH);
-            JPanel center = new JPanel(new BorderLayout(0, 10));
-            center.setOpaque(false);
+            JPanel center = Theme.clear(new BorderLayout(0, 10));
             center.add(form, BorderLayout.NORTH);
             center.add(buttons, BorderLayout.CENTER);
             mealCard.add(center, BorderLayout.CENTER);
             mealCard.add(Card.stack(6, draftTotal, draftList), BorderLayout.SOUTH);
-
             JButton one = Theme.primaryButton("+1 glass");
             one.addActionListener(e -> addWater(1));
             JButton two = Theme.secondaryButton("+2");
             two.addActionListener(e -> addWater(2));
-            JPanel waterButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
-            waterButtons.setOpaque(false);
+            JPanel waterButtons = Theme.clear(new FlowLayout(FlowLayout.CENTER, 8, 0));
             waterButtons.add(one);
             waterButtons.add(two);
             Card waterCard = new Card(new BorderLayout(0, 12));
             waterCard.add(Theme.title("Water today"), BorderLayout.NORTH);
-            JPanel ringWrap = new JPanel(new GridBagLayout());
-            ringWrap.setOpaque(false);
+            JPanel ringWrap = Theme.clear(new GridBagLayout());
             ringWrap.add(ringWithText(waterRing, waterText));
             waterCard.add(ringWrap, BorderLayout.CENTER);
             waterCard.add(waterButtons, BorderLayout.SOUTH);
-
-            JPanel top = new JPanel(new GridBagLayout());
-            top.setOpaque(false);
-            GridBagConstraints c = new GridBagConstraints();
-            c.fill = GridBagConstraints.BOTH;
-            c.weighty = 1;
-            c.weightx = 0.65;
-            top.add(mealCard, c);
-            c.weightx = 0.35;
-            c.insets = new Insets(0, 14, 0, 0);
-            top.add(waterCard, c);
+            JPanel top = Theme.columns(mealCard, waterCard, 0.65);
             addSection(top);
 
             meals.setCellRenderer(new RowRenderer<>(m -> new String[] {m.getType().getDisplayName(),
                     m.getItems().stream().map(FoodItem::getName).collect(Collectors.joining(", ")),
                     String.format("%.0f kcal", m.getTotalCalories())}, m -> mealColor(m.getType())));
-            JPanel summary = new JPanel(new BorderLayout(18, 0));
-            summary.setOpaque(false);
+            JPanel summary = Theme.clear(new BorderLayout(18, 0));
             summary.add(kcalRing, BorderLayout.WEST);
             summary.add(Card.stack(6, kcalText, proteinText, warnings), BorderLayout.CENTER);
             Card todayCard = new Card(new BorderLayout(0, 12));
@@ -1824,9 +1513,7 @@ public final class Gui {
         private void addFood() {
             try {
                 String name = food.getText().trim();
-                if (name.isEmpty()) {
-                    throw new IllegalArgumentException("Please enter the food name.");
-                }
+                if (name.isEmpty()) { throw new IllegalArgumentException("Please enter the food name."); }
                 double kcal = Form.number(calories, "Calories", 0, 10000);
                 double grams = protein.getText().isBlank() ? 0 : Form.number(protein, "Protein", 0, 1000);
                 draft.addElement(new FoodItem(name, kcal, grams));
@@ -1835,31 +1522,22 @@ public final class Gui {
                 protein.setText("");
                 food.requestFocusInWindow();
                 updateDraftTotal();
-            } catch (IllegalArgumentException e) {
-                app.error(e.getMessage());
-            }
+            } catch (IllegalArgumentException e) { app.error(e.getMessage()); }
         }
 
         private void updateDraftTotal() {
             double total = 0;
-            for (int i = 0; i < draft.size(); i++) {
-                total += draft.get(i).getCalories();
-            }
+            for (int i = 0; i < draft.size(); i++) { total += draft.get(i).getCalories(); }
             draftTotal.setText(draft.isEmpty() ? "No foods added yet"
                     : String.format("In this meal: %d food(s), %.0f kcal", draft.size(), total));
             revalidate();
         }
 
         private void saveMeal() {
-            if (draft.isEmpty()) {
-                app.error("Add at least one food to the meal first.");
-                return;
-            }
+            if (draft.isEmpty()) { app.error("Add at least one food to the meal first."); return; }
             MealType type = (MealType) mealType.getSelectedItem();
             Meal meal = new Meal(type);
-            for (int i = 0; i < draft.size(); i++) {
-                meal.addItem(draft.get(i));
-            }
+            for (int i = 0; i < draft.size(); i++) { meal.addItem(draft.get(i)); }
             data.addMeal(meal);
             draft.clear();
             updateDraftTotal();
@@ -1875,14 +1553,10 @@ public final class Gui {
 
         private static Color mealColor(MealType type) {
             switch (type) {
-                case BREAKFAST:
-                    return Theme.WARNING;
-                case LUNCH:
-                    return Theme.ACCENT;
-                case DINNER:
-                    return Theme.BLUE;
-                default:
-                    return Theme.PURPLE;
+                case BREAKFAST: return Theme.WARNING;
+                case LUNCH: return Theme.ACCENT;
+                case DINNER: return Theme.BLUE;
+                default: return Theme.PURPLE;
             }
         }
 
@@ -1901,11 +1575,8 @@ public final class Gui {
             proteinText.setText(String.format("Protein %.0f g  ·  nutrition score %.0f / 100",
                     log.getTotalProtein(), log.getScore()));
             warnings.setText(log.getShareWarnings().isEmpty() ? "" : "<html>" + String.join("<br>", log.getShareWarnings()) + "</html>");
-
             List<Meal> all = new ArrayList<>();
-            for (MealType type : MealType.values()) {
-                all.addAll(log.getMealsByType(type));
-            }
+            for (MealType type : MealType.values()) { all.addAll(log.getMealsByType(type)); }
             meals.setListData(all.toArray(new Meal[0]));
             meals.setVisibleRowCount(Math.max(1, all.size()));
             meals.setVisible(!all.isEmpty());
@@ -1934,9 +1605,7 @@ public final class Gui {
             quality.setSelectedItem(3);
             sleepDate.setText(LocalDate.now().toString());
 
-            Form sleepForm = new Form(1)
-                    .field("HOURS SLEPT", hours)
-                    .field("QUALITY (1 = POOR, 5 = GREAT)", quality)
+            Form sleepForm = new Form(1) .field("HOURS SLEPT", hours) .field("QUALITY (1 = POOR, 5 = GREAT)", quality)
                     .field("NIGHT OF", sleepDate);
             JButton logSleep = Theme.primaryButton("Log sleep");
             logSleep.addActionListener(e -> addSleep());
@@ -1944,9 +1613,7 @@ public final class Gui {
             sleepCard.add(Theme.title("Sleep"), BorderLayout.NORTH);
             sleepCard.add(sleepForm, BorderLayout.CENTER);
             sleepCard.add(left(logSleep), BorderLayout.SOUTH);
-
-            JPanel chipRow = new JPanel(new GridLayout(1, 5, 8, 0));
-            chipRow.setOpaque(false);
+            JPanel chipRow = Theme.clear(new GridLayout(1, 5, 8, 0));
             for (Mood mood : Mood.values()) {
                 MoodChip chip = new MoodChip(mood);
                 chips.add(chip);
@@ -1959,13 +1626,10 @@ public final class Gui {
             moodCard.add(Theme.title("How do you feel today?"), BorderLayout.NORTH);
             moodCard.add(Card.stack(16, chipRow, moodForm), BorderLayout.CENTER);
             moodCard.add(left(logMood), BorderLayout.SOUTH);
-
-            JPanel top = new JPanel(new GridLayout(1, 2, 14, 0));
-            top.setOpaque(false);
+            JPanel top = Theme.clear(new GridLayout(1, 2, 14, 0));
             top.add(sleepCard);
             top.add(moodCard);
             addSection(top);
-
             tip.setText(" ");
             history.setCellRenderer(new RowRenderer<>(this::describe, this::colorOf));
             Card historyCard = new Card(new BorderLayout(0, 10));
@@ -1976,17 +1640,14 @@ public final class Gui {
         }
 
         private static JPanel left(JComponent c) {
-            JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-            p.setOpaque(false);
+            JPanel p = Theme.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
             p.add(c);
             return p;
         }
 
         private void selectMood(Mood mood) {
             selectedMood = mood;
-            for (MoodChip chip : chips) {
-                chip.repaint();
-            }
+            for (MoodChip chip : chips) { chip.repaint(); }
         }
 
         private void addSleep() {
@@ -1999,9 +1660,7 @@ public final class Gui {
                 sleepDate.setText(LocalDate.now().toString());
                 tip.setText("Tip: " + record.getTip());
                 app.changed(String.format("Sleep logged - score %.0f", record.getScore()));
-            } catch (InvalidInputException | IllegalArgumentException e) {
-                app.error(e.getMessage());
-            }
+            } catch (InvalidInputException | IllegalArgumentException e) { app.error(e.getMessage()); }
         }
 
         private void addMood() {
@@ -2011,9 +1670,7 @@ public final class Gui {
                 note.setText("");
                 tip.setText("Tip: " + selectedMood.getTip());
                 app.changed("Mood logged: " + Theme.display(selectedMood));
-            } catch (InvalidInputException e) {
-                app.error(e.getMessage());
-            }
+            } catch (InvalidInputException e) { app.error(e.getMessage()); }
         }
 
         private String[] describe(Object item) {
@@ -2030,9 +1687,7 @@ public final class Gui {
         }
 
         private Color colorOf(Object item) {
-            if (item instanceof SleepRecord) {
-                return Theme.PURPLE;
-            }
+            if (item instanceof SleepRecord) { return Theme.PURPLE; }
             return MOOD_COLORS[((MoodEntry) item).getMood().getValue() - 1];
         }
 
@@ -2061,24 +1716,7 @@ public final class Gui {
                 setPreferredSize(new Dimension(80, 74));
                 setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 setToolTipText(mood.getTip());
-                addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
-                        selectMood(mood);
-                    }
-
-                    @Override
-                    public void mouseEntered(MouseEvent e) {
-                        hover = true;
-                        repaint();
-                    }
-
-                    @Override
-                    public void mouseExited(MouseEvent e) {
-                        hover = false;
-                        repaint();
-                    }
-                });
+                Theme.onMouse(this, () -> selectMood(mood), on -> { hover = on; repaint(); });
             }
 
             @Override
@@ -2093,7 +1731,6 @@ public final class Gui {
                 g2.setColor(selected ? color : Theme.BORDER);
                 g2.setStroke(new java.awt.BasicStroke(selected ? 2f : 1f));
                 g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 14, 14);
-
                 int cx = getWidth() / 2;
                 g2.setColor(color);
                 g2.fillOval(cx - 13, 10, 26, 26);
@@ -2129,17 +1766,13 @@ public final class Gui {
             text.setForeground(Theme.TEXT);
             text.setBackground(new Color(0xFAFBFC));
             text.setBorder(Theme.padding(14, 16, 14, 16));
-
             JButton save = Theme.primaryButton("Save to file");
             save.addActionListener(e -> saveReport());
-            JPanel head = new JPanel(new BorderLayout());
-            head.setOpaque(false);
+            JPanel head = Theme.clear(new BorderLayout());
             head.add(toggle, BorderLayout.WEST);
-            JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-            right.setOpaque(false);
+            JPanel right = Theme.clear(new FlowLayout(FlowLayout.RIGHT, 0, 0));
             right.add(save);
             head.add(right, BorderLayout.EAST);
-
             Card card = new Card(new BorderLayout(0, 14));
             card.add(head, BorderLayout.NORTH);
             JPanel textBox = new JPanel(new BorderLayout());
@@ -2155,16 +1788,12 @@ public final class Gui {
             JFileChooser chooser = new JFileChooser();
             chooser.setDialogTitle("Save report");
             chooser.setSelectedFile(new File(report.fileNameFor(daily ? "daily" : "weekly")));
-            if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
-                return;
-            }
+            if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) { return; }
             File file = chooser.getSelectedFile();
             try {
                 WellnessReport.saveTo(file.getPath(), text.getText());
                 app.notice("Report saved to " + file.getName());
-            } catch (IOException e) {
-                app.error("Could not save the report: " + e.getMessage());
-            }
+            } catch (IOException e) { app.error("Could not save the report: " + e.getMessage()); }
         }
 
         @Override
@@ -2183,10 +1812,7 @@ public final class Gui {
                 setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 addMouseListener(new MouseAdapter() {
                     @Override
-                    public void mouseClicked(MouseEvent e) {
-                        daily = e.getX() < getWidth() / 2;
-                        refresh();
-                    }
+                    public void mouseClicked(MouseEvent e) { daily = e.getX() < getWidth() / 2; refresh(); }
                 });
             }
 

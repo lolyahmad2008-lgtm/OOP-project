@@ -1,27 +1,16 @@
 package nutrition;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import model.Model.Gender;
-import model.Model.Trackable;
-import model.Model.UnitSystem;
-import model.Model.User;
-import wellbeing.Wellbeing.Reminder;
+import java.util.*;
+import java.util.stream.*;
+import model.Model.*;
+import wellbeing.Wellbeing.*;
 
 public final class Nutrition {
     private Nutrition() {
     }
 
-    public static void main(String[] args) {
-        NutritionTest.main(args);
-    }
+    public static void main(String[] args) { NutritionTest.main(args); }
 
-    /** Kinds of meal, each with a display name and its usual share of daily calories. */
     public enum MealType {
         BREAKFAST("Breakfast", 0.25),
         LUNCH("Lunch", 0.35),
@@ -40,146 +29,91 @@ public final class Nutrition {
         public double getCalorieShare() { return calorieShare; }
     }
 
-    /**
-     * One food with its calories and protein. Immutable: all fields are final
-     * and the class is final, so nobody can subclass it and change that.
-     */
     public static final class FoodItem {
         private final String name;
         private final double calories;
         private final double proteinGrams;
 
         public FoodItem(String name, double calories, double proteinGrams) {
-            if (name == null || name.isBlank()) {
-                throw new IllegalArgumentException("Food name is required");
-            }
-            if (calories < 0 || proteinGrams < 0) {
-                throw new IllegalArgumentException("Values cannot be negative");
-            }
+            if (name == null || name.isBlank()) { throw new IllegalArgumentException("Food name is required"); }
+            if (calories < 0 || proteinGrams < 0) { throw new IllegalArgumentException("Values cannot be negative"); }
             this.name = name;
             this.calories = calories;
             this.proteinGrams = proteinGrams;
         }
 
-        // Overloaded constructor: protein unknown
-        public FoodItem(String name, double calories) {
-            this(name, calories, 0);
-        }
-
+        public FoodItem(String name, double calories) { this(name, calories, 0); }
         public String getName() { return name; }
         public double getCalories() { return calories; }
         public double getProteinGrams() { return proteinGrams; }
 
         @Override
-        public String toString() {
-            return String.format("%s (%.0f kcal)", name, calories);
-        }
+        public String toString() { return String.format("%s (%.0f kcal)", name, calories); }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (!(o instanceof FoodItem)) {
-                return false;
-            }
+            if (this == o) { return true; }
+            if (!(o instanceof FoodItem)) { return false; }
             FoodItem other = (FoodItem) o;
             return name.equalsIgnoreCase(other.name) && calories == other.calories;
         }
 
         @Override
-        public int hashCode() {
-            return Objects.hash(name.toLowerCase(), calories);
-        }
+        public int hashCode() { return Objects.hash(name.toLowerCase(), calories); }
     }
 
-    /** A meal of one type that is composed of food items. */
     public static class Meal {
         private final MealType type;
         private final List<FoodItem> items = new ArrayList<>();
 
         public Meal(MealType type) {
-            if (type == null) {
-                throw new IllegalArgumentException("Meal type is required");
-            }
+            if (type == null) { throw new IllegalArgumentException("Meal type is required"); }
             this.type = type;
         }
 
         public MealType getType() { return type; }
-
-        /** Read-only view, so callers cannot change the meal behind its back. */
-        public List<FoodItem> getItems() {
-            return Collections.unmodifiableList(items);
-        }
+        public List<FoodItem> getItems() { return Collections.unmodifiableList(items); }
 
         public void addItem(FoodItem item) {
-            if (item == null) {
-                throw new IllegalArgumentException("Food item cannot be null");
-            }
+            if (item == null) { throw new IllegalArgumentException("Food item cannot be null"); }
             items.add(item);
         }
 
-        /** Removes one matching item; returns false if it was not in the meal. */
-        public boolean removeItem(FoodItem item) {
-            return items.remove(item);
-        }
-
-        public boolean isEmpty() {
-            return items.isEmpty();
-        }
-
-        public double getTotalCalories() {
-            return items.stream().mapToDouble(FoodItem::getCalories).sum();
-        }
-
-        public double getTotalProtein() {
-            return items.stream().mapToDouble(FoodItem::getProteinGrams).sum();
-        }
+        public boolean removeItem(FoodItem item) { return items.remove(item); }
+        public boolean isEmpty() { return items.isEmpty(); }
+        public double getTotalCalories() { return items.stream().mapToDouble(FoodItem::getCalories).sum(); }
+        public double getTotalProtein() { return items.stream().mapToDouble(FoodItem::getProteinGrams).sum(); }
 
         @Override
         public String toString() {
-            String list = items.isEmpty()
-                    ? "(empty)"
+            String list = items.isEmpty() ? "(empty)"
                     : items.stream().map(FoodItem::toString).collect(Collectors.joining(", "));
             return String.format("%s: %s = %.0f kcal", type.getDisplayName(), list, getTotalCalories());
         }
     }
 
-    /** Tracks glasses of water drunk against a daily target. */
     public static class WaterIntake implements Trackable, Reminder {
         private final int targetGlasses;
         private int glasses;
 
         public WaterIntake(int targetGlasses) {
-            if (targetGlasses <= 0) {
-                throw new IllegalArgumentException("Target glasses must be positive");
-            }
+            if (targetGlasses <= 0) { throw new IllegalArgumentException("Target glasses must be positive"); }
             this.targetGlasses = targetGlasses;
         }
 
-        public void addGlass() {
-            glasses++;
-        }
+        public void addGlass() { glasses++; }
 
-        // Overloaded: add several glasses at once
         public void addGlass(int count) {
-            if (count <= 0) {
-                throw new IllegalArgumentException("Glass count must be positive");
-            }
+            if (count <= 0) { throw new IllegalArgumentException("Glass count must be positive"); }
             glasses += count;
         }
 
         public int getGlasses() { return glasses; }
         public int getTargetGlasses() { return targetGlasses; }
-
-        public int getRemainingGlasses() {
-            return Math.max(0, targetGlasses - glasses);
-        }
+        public int getRemainingGlasses() { return Math.max(0, targetGlasses - glasses); }
 
         @Override
-        public double getScore() {
-            return Math.min(100.0, 100.0 * glasses / targetGlasses);
-        }
+        public double getScore() { return Math.min(100.0, 100.0 * glasses / targetGlasses); }
 
         @Override
         public String getSummary() {
@@ -188,71 +122,47 @@ public final class Nutrition {
             return String.format("Water: %d/%d glasses (%s)", glasses, targetGlasses, status);
         }
 
-        /** Reminder: only needed while the daily goal has not been reached. */
         @Override
-        public boolean needsReminder() {
-            return getRemainingGlasses() > 0;
-        }
+        public boolean needsReminder() { return getRemainingGlasses() > 0; }
 
         @Override
         public String getReminderMessage() {
             int left = getRemainingGlasses();
-            return left == 0
-                    ? "Water goal reached, well done!"
+            return left == 0 ? "Water goal reached, well done!"
                     : "Drink " + left + " more glass" + (left == 1 ? "" : "es") + " of water today.";
         }
 
         @Override
-        public String toString() {
-            return getSummary();
-        }
+        public String toString() { return getSummary(); }
     }
 
-    /** A day's meals, grouped by meal type, scored against a calorie target. */
     public static class NutritionLog implements Trackable, Reminder {
-        /** A meal is flagged when it exceeds its usual share by more than this factor. */
         private static final double SHARE_WARNING_FACTOR = 1.5;
-        /** Below this score the log asks the user for attention. */
+
         private static final double REMINDER_SCORE_LIMIT = 70;
-        /** Multiplier on resting calories for a lightly active person. */
+
         private static final double LIGHT_ACTIVITY_FACTOR = 1.4;
         private static final double LB_TO_KG = 0.45359237;
         private static final double IN_TO_CM = 2.54;
 
-        private final User user;                 // may be null when no user is attached
+        private final User user;
         private final double calorieTarget;
         private final Map<MealType, List<Meal>> meals = new EnumMap<>(MealType.class);
 
-        /** Log for a user with an explicit calorie target. */
         public NutritionLog(User user, double calorieTarget) {
-            if (calorieTarget <= 0) {
-                throw new IllegalArgumentException("Calorie target must be positive");
-            }
+            if (calorieTarget <= 0) { throw new IllegalArgumentException("Calorie target must be positive"); }
             this.user = user;
             this.calorieTarget = calorieTarget;
         }
 
-        /** Log for a user; the target is estimated from the user's profile. */
-        public NutritionLog(User user) {
-            this(requireUser(user), estimateDailyCalories(user));
-        }
-
-        /** Log with no user attached (original constructor, kept so old code still works). */
-        public NutritionLog(double calorieTarget) {
-            this(null, calorieTarget);
-        }
+        public NutritionLog(User user) { this(requireUser(user), estimateDailyCalories(user)); }
+        public NutritionLog(double calorieTarget) { this(null, calorieTarget); }
 
         private static User requireUser(User user) {
-            if (user == null) {
-                throw new IllegalArgumentException("User cannot be null");
-            }
+            if (user == null) { throw new IllegalArgumentException("User cannot be null"); }
             return user;
         }
 
-        /**
-         * Rough daily calorie need (Mifflin-St Jeor resting rate x light activity).
-         * Handles both unit systems of {@link User}.
-         */
         public static double estimateDailyCalories(User user) {
             requireUser(user);
             boolean imperial = user.getUnits() == UnitSystem.POUNDS_INCHES;
@@ -263,19 +173,14 @@ public final class Nutrition {
             return Math.max(1200, resting * LIGHT_ACTIVITY_FACTOR);
         }
 
-        /** The user this log belongs to, or null if none was attached. */
         public User getUser() { return user; }
-
         public double getCalorieTarget() { return calorieTarget; }
 
         public void addMeal(Meal meal) {
-            if (meal == null) {
-                throw new IllegalArgumentException("Meal cannot be null");
-            }
+            if (meal == null) { throw new IllegalArgumentException("Meal cannot be null"); }
             meals.computeIfAbsent(meal.getType(), t -> new ArrayList<>()).add(meal);
         }
 
-        /** Meals of one type, or an empty list if there are none. */
         public List<Meal> getMealsByType(MealType type) {
             List<Meal> list = meals.get(type);
             return list == null ? Collections.emptyList() : Collections.unmodifiableList(list);
@@ -286,20 +191,13 @@ public final class Nutrition {
         }
 
         public double getTotalCalories() {
-            return meals.values().stream()
-                    .flatMap(List::stream)
-                    .mapToDouble(Meal::getTotalCalories)
-                    .sum();
+            return meals.values().stream() .flatMap(List::stream) .mapToDouble(Meal::getTotalCalories) .sum();
         }
 
         public double getTotalProtein() {
-            return meals.values().stream()
-                    .flatMap(List::stream)
-                    .mapToDouble(Meal::getTotalProtein)
-                    .sum();
+            return meals.values().stream() .flatMap(List::stream) .mapToDouble(Meal::getTotalProtein) .sum();
         }
 
-        /** Messages for meal types far above their usual share of the daily target. */
         public List<String> getShareWarnings() {
             List<String> warnings = new ArrayList<>();
             for (MealType type : MealType.values()) {
@@ -316,9 +214,7 @@ public final class Nutrition {
         @Override
         public double getScore() {
             double ratio = getTotalCalories() / calorieTarget;
-            if (ratio >= 0.9 && ratio <= 1.1) {
-                return 100;
-            }            // within 10% of target
+            if (ratio >= 0.9 && ratio <= 1.1) { return 100; }
             double distance = ratio < 0.9 ? 0.9 - ratio : ratio - 1.1;
             return Math.max(0, 100 - distance * 100);
         }
@@ -330,18 +226,13 @@ public final class Nutrition {
                     owner, getTotalCalories(), calorieTarget, getTotalProtein(), getScore());
         }
 
-        /** Reminder is shown when the day is far from target or a meal is too big. */
         @Override
-        public boolean needsReminder() {
-            return getScore() < REMINDER_SCORE_LIMIT || !getShareWarnings().isEmpty();
-        }
+        public boolean needsReminder() { return getScore() < REMINDER_SCORE_LIMIT || !getShareWarnings().isEmpty(); }
 
         @Override
         public String getReminderMessage() {
             List<String> warnings = getShareWarnings();
-            if (!warnings.isEmpty()) {
-                return warnings.get(0);
-            }
+            if (!warnings.isEmpty()) { return warnings.get(0); }
             double total = getTotalCalories();
             if (total < calorieTarget) {
                 return String.format("You have eaten %.0f of %.0f kcal, add a balanced meal or snack.",
@@ -352,33 +243,23 @@ public final class Nutrition {
         }
 
         @Override
-        public String toString() {
-            return getSummary();
-        }
+        public String toString() { return getSummary(); }
     }
 
-    /** Stand-alone test of the nutrition package. Run: java -cp out nutrition.NutritionTest */
     public static class NutritionTest {
         private static int passed = 0;
         private static int failed = 0;
 
         private static void check(String what, boolean ok) {
-            if (ok) {
-                passed++;
-            } else {
-                failed++;
-            }
+            if (ok) { passed++; } else { failed++; }
             System.out.println((ok ? "PASS  " : "FAIL  ") + what);
         }
 
-        /** True if running the code throws IllegalArgumentException. */
         private static boolean rejects(Runnable code) {
             try {
                 code.run();
                 return false;
-            } catch (IllegalArgumentException e) {
-                return true;
-            }
+            } catch (IllegalArgumentException e) { return true; }
         }
 
         public static void main(String[] args) {
@@ -393,15 +274,11 @@ public final class Nutrition {
             check("null name rejected", rejects(() -> new FoodItem(null, 100)));
             check("negative calories rejected", rejects(() -> new FoodItem("Rice", -1, 2)));
             check("negative protein rejected", rejects(() -> new FoodItem("Rice", 100, -2)));
-
             System.out.println("--- MealType ---");
             check("display name", MealType.BREAKFAST.getDisplayName().equals("Breakfast"));
             double shares = 0;
-            for (MealType t : MealType.values()) {
-                shares += t.getCalorieShare();
-            }
+            for (MealType t : MealType.values()) { shares += t.getCalorieShare(); }
             check("calorie shares add up to 1", Math.abs(shares - 1.0) < 1e-9);
-
             System.out.println("--- Meal ---");
             Meal breakfast = new Meal(MealType.BREAKFAST);
             check("new meal is empty", breakfast.isEmpty());
@@ -415,7 +292,6 @@ public final class Nutrition {
             check("removeItem finds the item", breakfast.removeItem(bread) && breakfast.getTotalCalories() == 150);
             check("removeItem on a missing item returns false", !breakfast.removeItem(bread));
             check("item list cannot be changed from outside", rejects2(breakfast));
-
             System.out.println("--- WaterIntake ---");
             WaterIntake water = new WaterIntake(8);
             water.addGlass();
@@ -430,7 +306,6 @@ public final class Nutrition {
             check("zero target rejected", rejects(() -> new WaterIntake(0)));
             check("zero count rejected", rejects(() -> water.addGlass(0)));
             check("negative count rejected", rejects(() -> water.addGlass(-2)));
-
             System.out.println("--- NutritionLog ---");
             NutritionLog log = new NutritionLog(2000);
             check("empty log has no meals of a type", log.getMealsByType(MealType.LUNCH).isEmpty());
@@ -453,7 +328,6 @@ public final class Nutrition {
             check("zero calorie target rejected", rejects(() -> new NutritionLog(0)));
             check("lunch is flagged as far above its share", log.getShareWarnings().size() == 1);
             System.out.println(log.getShareWarnings());
-
             NutritionLog onTarget = new NutritionLog(2000);
             Meal big = new Meal(MealType.DINNER);
             big.addItem(new FoodItem("Feast", 2000));
@@ -463,7 +337,6 @@ public final class Nutrition {
             extra.addItem(new FoodItem("Cake", 700));
             onTarget.addMeal(extra);
             check("135% of target scores 75", Math.abs(onTarget.getScore() - 75) < 1e-9);
-
             System.out.println("--- Reminders ---");
             WaterIntake thirsty = new WaterIntake(8);
             thirsty.addGlass(7);
@@ -486,7 +359,6 @@ public final class Nutrition {
             NutritionLog lowDay = new NutritionLog(2000);
             check("under-eating message", lowDay.getReminderMessage().startsWith("You have eaten 0 of 2000 kcal"));
             check("share warning is shown first", log.getReminderMessage().startsWith("Lunch is high"));
-
             System.out.println("--- Trackable / Reminder (polymorphism) ---");
             List<Trackable> trackables = new ArrayList<>();
             List<Reminder> reminders = new ArrayList<>();
@@ -495,12 +367,9 @@ public final class Nutrition {
             reminders.add(water);
             reminders.add(log);
             double avg = 0;
-            for (Trackable t : trackables) {
-                avg += t.getScore();
-            }
+            for (Trackable t : trackables) { avg += t.getScore(); }
             check("nutrition items work as Trackable", Math.abs(avg / 2 - (100 + 97.5) / 2) < 1e-9);
             Reminder.showAll(reminders);
-
             System.out.println("--- User integration ---");
             User sara = new User("Sara", 25, Gender.FEMALE, UnitSystem.METRIC, 60, 165);
             double saraTarget = NutritionLog.estimateDailyCalories(sara);
@@ -517,21 +386,16 @@ public final class Nutrition {
             check("null user rejected", rejects(() -> new NutritionLog((User) null)));
             check("explicit target for a user still validated", rejects(() -> new NutritionLog(sara, 0)));
             check("explicit target for a user is kept", new NutritionLog(sara, 2200).getCalorieTarget() == 2200);
-
             System.out.println();
             System.out.println(passed + " passed, " + failed + " failed");
-            if (failed > 0) {
-                System.exit(1);
-            }
+            if (failed > 0) { System.exit(1); }
         }
 
         private static boolean rejects2(Meal meal) {
             try {
                 meal.getItems().add(new FoodItem("Hack", 1));
                 return false;
-            } catch (UnsupportedOperationException e) {
-                return true;
-            }
+            } catch (UnsupportedOperationException e) { return true; }
         }
     }
 }

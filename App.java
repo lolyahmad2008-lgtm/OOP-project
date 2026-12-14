@@ -1,53 +1,21 @@
 package app;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.OptionalDouble;
-import java.util.Scanner;
-import java.util.function.DoubleSupplier;
-import java.util.stream.Collectors;
-import activities.Activities.Activity;
-import activities.Activities.ActivityIntensity;
-import activities.Activities.ActivityTracker;
-import activities.Activities.Cycling;
-import activities.Activities.DistanceActivity;
-import activities.Activities.Running;
-import activities.Activities.StrengthTraining;
-import activities.Activities.Swimming;
-import activities.Activities.Walking;
-import model.Model.Gender;
-import model.Model.Trackable;
-import model.Model.UnitSystem;
-import model.Model.User;
-import nutrition.Nutrition.FoodItem;
-import nutrition.Nutrition.Meal;
-import nutrition.Nutrition.MealType;
-import nutrition.Nutrition.NutritionLog;
-import nutrition.Nutrition.WaterIntake;
-import wellbeing.Wellbeing.InvalidInputException;
-import wellbeing.Wellbeing.Mood;
-import wellbeing.Wellbeing.MoodEntry;
-import wellbeing.Wellbeing.Reminder;
-import wellbeing.Wellbeing.SleepRecord;
+import java.io.*;
+import java.time.*;
+import java.time.format.*;
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+import activities.Activities.*;
+import model.Model.*;
+import nutrition.Nutrition.*;
+import wellbeing.Wellbeing.*;
 
 public final class App {
     private App() {
     }
 
-    public static void main(String[] args) {
-        Main.main(args);
-    }
+    public static void main(String[] args) { Main.main(args); }
 
     public static class Goal implements Trackable, Comparable<Goal> {
         public enum Type {
@@ -59,11 +27,7 @@ public final class App {
             private final String displayName;
             private final String unit;
 
-            Type(String displayName, String unit) {
-                this.displayName = displayName;
-                this.unit = unit;
-            }
-
+            Type(String displayName, String unit) { this.displayName = displayName; this.unit = unit; }
             public String getDisplayName() { return displayName; }
             public String getUnit() { return unit; }
         }
@@ -75,12 +39,8 @@ public final class App {
         private double target;
 
         public Goal(Type type, double target, DoubleSupplier progress) {
-            if (type == null) {
-                throw new IllegalArgumentException("Goal type is required");
-            }
-            if (progress == null) {
-                throw new IllegalArgumentException("Progress source is required");
-            }
+            if (type == null) { throw new IllegalArgumentException("Goal type is required"); }
+            if (progress == null) { throw new IllegalArgumentException("Progress source is required"); }
             this.type = type;
             this.progress = progress;
             setTarget(target);
@@ -90,27 +50,14 @@ public final class App {
         public double getTarget() { return target; }
 
         public void setTarget(double target) {
-            if (target <= 0) {
-                throw new IllegalArgumentException("Goal target must be positive");
-            }
+            if (target <= 0) { throw new IllegalArgumentException("Goal target must be positive"); }
             this.target = target;
         }
 
-        public double getCurrent() {
-            return progress.getAsDouble();
-        }
-
-        public double getProgressPercent() {
-            return Math.min(100.0, 100.0 * getCurrent() / target);
-        }
-
-        public boolean isAchieved() {
-            return getCurrent() >= target;
-        }
-
-        public double getRemaining() {
-            return Math.max(0, target - getCurrent());
-        }
+        public double getCurrent() { return progress.getAsDouble(); }
+        public double getProgressPercent() { return Math.min(100.0, 100.0 * getCurrent() / target); }
+        public boolean isAchieved() { return getCurrent() >= target; }
+        public double getRemaining() { return Math.max(0, target - getCurrent()); }
 
         public String getProgressBar() {
             int filled = (int) Math.round(getProgressPercent() / 100 * BAR_LENGTH);
@@ -118,9 +65,7 @@ public final class App {
         }
 
         @Override
-        public double getScore() {
-            return getProgressPercent();
-        }
+        public double getScore() { return getProgressPercent(); }
 
         @Override
         public String getSummary() {
@@ -130,14 +75,10 @@ public final class App {
         }
 
         @Override
-        public int compareTo(Goal other) {
-            return Double.compare(getProgressPercent(), other.getProgressPercent());
-        }
+        public int compareTo(Goal other) { return Double.compare(getProgressPercent(), other.getProgressPercent()); }
 
         @Override
-        public String toString() {
-            return getSummary();
-        }
+        public String toString() { return getSummary(); }
     }
 
     public static final class DataManager {
@@ -159,9 +100,7 @@ public final class App {
         }
 
         public static DataManager getInstance() {
-            if (instance == null) {
-                instance = new DataManager();
-            }
+            if (instance == null) { instance = new DataManager(); }
             return instance;
         }
 
@@ -178,29 +117,20 @@ public final class App {
         public String getDataFile() { return dataFile; }
 
         public void setDataFile(String dataFile) {
-            if (dataFile == null || dataFile.isBlank()) {
-                throw new IllegalArgumentException("File name is required");
-            }
+            if (dataFile == null || dataFile.isBlank()) { throw new IllegalArgumentException("File name is required"); }
             this.dataFile = dataFile;
         }
 
-        public boolean dataFileExists() {
-            return new File(dataFile).isFile();
-        }
-
+        public boolean dataFileExists() { return new File(dataFile).isFile(); }
         public boolean hasProfile() { return user != null; }
 
         public void createProfile(User user) {
-            if (user == null) {
-                throw new IllegalArgumentException("User cannot be null");
-            }
+            if (user == null) { throw new IllegalArgumentException("User cannot be null"); }
             createProfile(user, 150, NutritionLog.estimateDailyCalories(user), 8);
         }
 
         public void createProfile(User user, int weeklyMinutes, double dailyCalories, int waterGlasses) {
-            if (user == null) {
-                throw new IllegalArgumentException("User cannot be null");
-            }
+            if (user == null) { throw new IllegalArgumentException("User cannot be null"); }
             reset();
             this.user = user;
             activities = new ActivityTracker(user, weeklyMinutes);
@@ -219,14 +149,10 @@ public final class App {
 
         public void updateProfile(User newUser) {
             requireProfile();
-            if (newUser == null) {
-                throw new IllegalArgumentException("User cannot be null");
-            }
+            if (newUser == null) { throw new IllegalArgumentException("User cannot be null"); }
             List<Activity> oldActivities = activities.getAllActivities();
             List<Meal> oldMeals = new ArrayList<>();
-            for (MealType type : MealType.values()) {
-                oldMeals.addAll(nutrition.getMealsByType(type));
-            }
+            for (MealType type : MealType.values()) { oldMeals.addAll(nutrition.getMealsByType(type)); }
             List<SleepRecord> oldSleep = new ArrayList<>(sleepRecords);
             List<MoodEntry> oldMoods = new ArrayList<>(moodEntries);
             int weeklyMinutes = activities.getWeeklyGoalMinutes();
@@ -234,13 +160,10 @@ public final class App {
             int glasses = water.getGlasses();
             double burnTarget = goals.get(Goal.Type.CALORIES_BURNED).getTarget();
             double sleepTarget = goals.get(Goal.Type.SLEEP_HOURS).getTarget();
-
             createProfile(newUser, weeklyMinutes, NutritionLog.estimateDailyCalories(newUser), waterTarget);
             oldActivities.forEach(activities::addActivity);
             oldMeals.forEach(nutrition::addMeal);
-            if (glasses > 0) {
-                water.addGlass(glasses);
-            }
+            if (glasses > 0) { water.addGlass(glasses); }
             sleepRecords.addAll(oldSleep);
             moodEntries.addAll(oldMoods);
             goals.get(Goal.Type.CALORIES_BURNED).setTarget(burnTarget);
@@ -254,9 +177,7 @@ public final class App {
         }
 
         private void requireProfile() {
-            if (user == null) {
-                throw new IllegalStateException("Create or load a profile first");
-            }
+            if (user == null) { throw new IllegalStateException("Create or load a profile first"); }
         }
 
         public User getUser() { requireProfile(); return user; }
@@ -265,46 +186,24 @@ public final class App {
         public WaterIntake getWaterIntake() { requireProfile(); return water; }
         public List<SleepRecord> getSleepRecords() { return List.copyOf(sleepRecords); }
         public List<MoodEntry> getMoodEntries() { return List.copyOf(moodEntries); }
-
-        public void addActivity(Activity activity) {
-            requireProfile();
-            activities.addActivity(activity);
-        }
-
-        public void addMeal(Meal meal) {
-            requireProfile();
-            nutrition.addMeal(meal);
-        }
-
-        public void addWater(int glasses) {
-            requireProfile();
-            water.addGlass(glasses);
-        }
+        public void addActivity(Activity activity) { requireProfile(); activities.addActivity(activity); }
+        public void addMeal(Meal meal) { requireProfile(); nutrition.addMeal(meal); }
+        public void addWater(int glasses) { requireProfile(); water.addGlass(glasses); }
 
         public void addSleep(SleepRecord record) {
             requireProfile();
-            if (record == null) {
-                throw new IllegalArgumentException("Sleep record cannot be null");
-            }
+            if (record == null) { throw new IllegalArgumentException("Sleep record cannot be null"); }
             sleepRecords.add(record);
         }
 
         public void addMood(MoodEntry entry) {
             requireProfile();
-            if (entry == null) {
-                throw new IllegalArgumentException("Mood entry cannot be null");
-            }
+            if (entry == null) { throw new IllegalArgumentException("Mood entry cannot be null"); }
             moodEntries.add(entry);
         }
 
-        public Goal getGoal(Goal.Type type) {
-            requireProfile();
-            return goals.get(type);
-        }
-
-        public List<Goal> getGoals() {
-            return goals.values().stream().sorted().collect(Collectors.toList());
-        }
+        public Goal getGoal(Goal.Type type) { requireProfile(); return goals.get(type); }
+        public List<Goal> getGoals() { return goals.values().stream().sorted().collect(Collectors.toList()); }
 
         public void setGoalTarget(Goal.Type type, double target) {
             requireProfile();
@@ -319,51 +218,37 @@ public final class App {
                     break;
                 case WATER_GLASSES:
                     WaterIntake newWater = new WaterIntake((int) Math.round(target));
-                    if (water.getGlasses() > 0) {
-                        newWater.addGlass(water.getGlasses());
-                    }
+                    if (water.getGlasses() > 0) { newWater.addGlass(water.getGlasses()); }
                     water = newWater;
                     break;
-                default:
-                    break;
+                default: break;
             }
             goals.get(type).setTarget(target);
         }
 
         public static double maxTarget(Goal.Type type) {
             switch (type) {
-                case ACTIVE_MINUTES:
-                    return 7 * 24 * 60;
-                case CALORIES_BURNED:
-                    return 50000;
-                case SLEEP_HOURS:
-                    return SleepRecord.MAX_HOURS;
-                default:
-                    return 40;
+                case ACTIVE_MINUTES: return 7 * 24 * 60;
+                case CALORIES_BURNED: return 50000;
+                case SLEEP_HOURS: return SleepRecord.MAX_HOURS;
+                default: return 40;
             }
         }
 
         public void setDailyCalorieTarget(double calories) {
             requireProfile();
             NutritionLog newLog = new NutritionLog(user, calories);
-            for (MealType type : MealType.values()) {
-                nutrition.getMealsByType(type).forEach(newLog::addMeal);
-            }
+            for (MealType type : MealType.values()) { nutrition.getMealsByType(type).forEach(newLog::addMeal); }
             nutrition = newLog;
         }
 
-        public static LocalDate weekStart() {
-            return LocalDate.now().minusDays(6);
-        }
+        public static LocalDate weekStart() { return LocalDate.now().minusDays(6); }
 
         private static boolean inLastWeek(LocalDate date) {
             return !date.isBefore(weekStart()) && !date.isAfter(LocalDate.now());
         }
 
-        public double getCaloriesBurnedOn(LocalDate date) {
-            requireProfile();
-            return activities.getCaloriesOn(date);
-        }
+        public double getCaloriesBurnedOn(LocalDate date) { requireProfile(); return activities.getCaloriesOn(date); }
 
         public int getMinutesOn(LocalDate date) {
             requireProfile();
@@ -420,13 +305,8 @@ public final class App {
             return items.stream().mapToDouble(Trackable::getScore).average().orElse(0);
         }
 
-        public double getDailyScore() {
-            return averageScore(getDailyTrackables());
-        }
-
-        public double getWeeklyScore() {
-            return averageScore(getWeeklyTrackables());
-        }
+        public double getDailyScore() { return averageScore(getDailyTrackables()); }
+        public double getWeeklyScore() { return averageScore(getWeeklyTrackables()); }
 
         public List<String> getReminderMessages() {
             requireProfile();
@@ -436,8 +316,7 @@ public final class App {
             reminders.add(nutrition);
             reminders.add(water);
 
-            List<String> messages = reminders.stream()
-                    .filter(Reminder::needsReminder)
+            List<String> messages = reminders.stream() .filter(Reminder::needsReminder)
                     .map(Reminder::getReminderMessage)
                     .collect(Collectors.toList());
             if (!activities.isWeeklyGoalReached()) {
@@ -457,10 +336,7 @@ public final class App {
                         goals.get(Goal.Type.SLEEP_HOURS).getTarget()));
                 out.println(join("DAY", LocalDate.now()));
                 out.println(join("WATER", water.getGlasses()));
-
-                for (Activity a : activities.getAllActivities()) {
-                    out.println(activityLine(a));
-                }
+                for (Activity a : activities.getAllActivities()) { out.println(activityLine(a)); }
                 for (SleepRecord s : sleepRecords) {
                     out.println(join("SLEEP", s.getDate(), s.getHours(), s.getQuality()));
                 }
@@ -484,9 +360,7 @@ public final class App {
                 extra = ((DistanceActivity) a).getDistanceKm();
             } else if (a instanceof Swimming) {
                 extra = ((Swimming) a).getIntensity();
-            } else if (a instanceof StrengthTraining) {
-                extra = ((StrengthTraining) a).getIntensity();
-            } else {
+            } else if (a instanceof StrengthTraining) { extra = ((StrengthTraining) a).getIntensity(); } else {
                 throw new IllegalArgumentException("Unknown activity type: " + a.getName());
             }
             return join("ACTIVITY", a.getName(), a.getDate(), a.getDurationMinutes(), extra);
@@ -495,9 +369,7 @@ public final class App {
         private static String join(Object... fields) {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < fields.length; i++) {
-                if (i > 0) {
-                    sb.append(SEP);
-                }
+                if (i > 0) { sb.append(SEP); }
                 sb.append(fields[i]);
             }
             return sb.toString();
@@ -518,9 +390,7 @@ public final class App {
                 while (input.hasNextLine()) {
                     String line = input.nextLine().trim();
                     lineNo++;
-                    if (line.isEmpty()) {
-                        continue;
-                    }
+                    if (line.isEmpty()) { continue; }
                     String[] p = line.split("\\|", -1);
 
                     try {
@@ -532,9 +402,7 @@ public final class App {
                                     goalText);
                             continue;
                         }
-                        if (fileUser == null) {
-                            throw new IOException("the file must start with a USER line");
-                        }
+                        if (fileUser == null) { throw new IOException("the file must start with a USER line"); }
 
                         if (p[0].equals("GOALS")) {
                             need(p, 6);
@@ -544,9 +412,7 @@ public final class App {
                             goals.get(Goal.Type.SLEEP_HOURS).setTarget(Double.parseDouble(p[5]));
                             continue;
                         }
-                        if (user == null) {
-                            createProfile(fileUser);
-                        }
+                        if (user == null) { createProfile(fileUser); }
 
                         switch (p[0]) {
                             case "DAY":
@@ -556,9 +422,7 @@ public final class App {
                             case "WATER":
                                 need(p, 2);
                                 int glasses = Integer.parseInt(p[1]);
-                                if (sameDay && glasses > 0) {
-                                    water.addGlass(glasses);
-                                }
+                                if (sameDay && glasses > 0) { water.addGlass(glasses); }
                                 break;
                             case "ACTIVITY":
                                 need(p, 5);
@@ -577,20 +441,15 @@ public final class App {
                             case "MEAL":
                                 need(p, 2);
                                 currentMeal = new Meal(MealType.valueOf(p[1]));
-                                if (sameDay) {
-                                    nutrition.addMeal(currentMeal);
-                                }
+                                if (sameDay) { nutrition.addMeal(currentMeal); }
                                 break;
                             case "FOOD":
                                 need(p, 4);
-                                if (currentMeal == null) {
-                                    throw new IOException("FOOD line with no MEAL before it");
-                                }
+                                if (currentMeal == null) { throw new IOException("FOOD line with no MEAL before it"); }
                                 currentMeal.addItem(new FoodItem(p[1], Double.parseDouble(p[2]),
                                         Double.parseDouble(p[3])));
                                 break;
-                            default:
-                                throw new IOException("unknown record type '" + p[0] + "'");
+                            default: throw new IOException("unknown record type '" + p[0] + "'");
                         }
                     } catch (NumberFormatException e) {
                         throw lineError(lineNo, "a number is not valid (" + e.getMessage() + ")");
@@ -600,16 +459,9 @@ public final class App {
                         throw lineError(lineNo, e.getMessage());
                     }
                 }
-                if (fileUser == null) {
-                    throw new IOException("no user found in " + dataFile);
-                }
-                if (user == null) {
-                    createProfile(fileUser);
-                }
-            } catch (IOException e) {
-                reset();
-                throw e;
-            }
+                if (fileUser == null) { throw new IOException("no user found in " + dataFile); }
+                if (user == null) { createProfile(fileUser); }
+            } catch (IOException e) { reset(); throw e; }
         }
 
         private IOException lineError(int lineNo, String message) {
@@ -643,27 +495,20 @@ public final class App {
         private final DataManager data;
 
         public WellnessReport(DataManager data) {
-            if (data == null) {
-                throw new IllegalArgumentException("Data manager is required");
-            }
+            if (data == null) { throw new IllegalArgumentException("Data manager is required"); }
             this.data = data;
         }
 
-        public WellnessReport() {
-            this(DataManager.getInstance());
-        }
+        public WellnessReport() { this(DataManager.getInstance()); }
 
         public String dailyReport() {
             LocalDate today = LocalDate.now();
             User user = data.getUser();
             StringBuilder sb = new StringBuilder();
             header(sb, "DAILY REPORT for " + user.getName() + " - " + today);
-
             sb.append("\n-- Activity today --\n");
             List<Activity> todays = data.getActivityTracker().getActivitiesOn(today);
-            if (todays.isEmpty()) {
-                sb.append("  No activities logged.\n");
-            }
+            if (todays.isEmpty()) { sb.append("  No activities logged.\n"); }
             todays.forEach(a -> sb.append(String.format("  %s -> %.0f kcal%n", a, a.calculateCalories(user))));
             sb.append(String.format("  Total: %d min, %.0f kcal burned%n",
                     data.getMinutesOn(today), data.getCaloriesBurnedOn(today)));
@@ -671,15 +516,10 @@ public final class App {
             sb.append("\n-- Sleep and mood --\n");
             List<SleepRecord> sleep = data.getSleepOn(today);
             List<MoodEntry> moods = data.getMoodsOn(today);
-            if (sleep.isEmpty()) {
-                sb.append("  No sleep logged for today.\n");
-            }
-            if (moods.isEmpty()) {
-                sb.append("  No mood logged for today.\n");
-            }
+            if (sleep.isEmpty()) { sb.append("  No sleep logged for today.\n"); }
+            if (moods.isEmpty()) { sb.append("  No mood logged for today.\n"); }
             sleep.forEach(s -> sb.append("  ").append(s.getSummary()).append('\n'));
             moods.forEach(m -> sb.append("  ").append(m.getSummary()).append('\n'));
-
             NutritionLog log = data.getNutritionLog();
             sb.append("\n-- Food and water --\n");
             boolean noMeals = true;
@@ -689,23 +529,17 @@ public final class App {
                     noMeals = false;
                 }
             }
-            if (noMeals) {
-                sb.append("  No meals logged.\n");
-            }
+            if (noMeals) { sb.append("  No meals logged.\n"); }
             sb.append("  ").append(log.getSummary()).append('\n');
             log.getShareWarnings().forEach(w -> sb.append("  ! ").append(w).append('\n'));
             sb.append("  ").append(data.getWaterIntake().getSummary()).append('\n');
-
             sb.append("\n-- Today's wellness score --\n");
             scoreBreakdown(sb, data.getDailyTrackables());
             double score = data.getDailyScore();
             sb.append(String.format("  DAILY SCORE: %.1f / 100 (%s)%n", score, rating(score)));
-
             sb.append("\n-- Tips --\n");
             List<String> tips = data.getReminderMessages();
-            if (tips.isEmpty()) {
-                sb.append("  Nothing to fix today - keep it up!\n");
-            }
+            if (tips.isEmpty()) { sb.append("  Nothing to fix today - keep it up!\n"); }
             tips.forEach(t -> sb.append("  * ").append(t).append('\n'));
             sb.append(LINE).append('\n');
             return sb.toString();
@@ -716,7 +550,6 @@ public final class App {
             LocalDate start = DataManager.weekStart();
             StringBuilder sb = new StringBuilder();
             header(sb, "WEEKLY REPORT for " + data.getUser().getName() + " - " + start + " to " + today);
-
             sb.append(String.format("%n  %-11s %7s %10s %7s %6s%n", "Day", "Active", "Burned", "Sleep", "Mood"));
             int totalMinutes = 0;
             LocalDate bestDay = null;
@@ -729,10 +562,7 @@ public final class App {
                 sb.append(String.format("  %-11s %5d m %5.0f kcal %7s %6s%n", day.format(DAY_FORMAT), minutes,
                         data.getCaloriesBurnedOn(day), sleepHours > 0 ? String.format("%.1f h", sleepHours) : "-", mood));
                 totalMinutes += minutes;
-                if (minutes > bestMinutes) {
-                    bestMinutes = minutes;
-                    bestDay = day;
-                }
+                if (minutes > bestMinutes) { bestMinutes = minutes; bestDay = day; }
             }
 
             sb.append("\n-- Week totals --\n");
@@ -756,7 +586,6 @@ public final class App {
             goals.forEach(g -> sb.append("  ").append(g.getSummary()).append('\n'));
             long achieved = goals.stream().filter(Goal::isAchieved).count();
             sb.append(String.format("  %d of %d goals achieved%n", achieved, goals.size()));
-
             double score = data.getWeeklyScore();
             sb.append(String.format("%n  WEEKLY SCORE: %.1f / 100 (%s)%n", score, rating(score)));
             sb.append(LINE).append('\n');
@@ -768,28 +597,18 @@ public final class App {
         }
 
         private static void scoreBreakdown(StringBuilder sb, List<Trackable> items) {
-            for (Trackable t : items) {
-                sb.append(String.format("  [%5.1f] %s%n", t.getScore(), t.getSummary()));
-            }
+            for (Trackable t : items) { sb.append(String.format("  [%5.1f] %s%n", t.getScore(), t.getSummary())); }
         }
 
         public static String rating(double score) {
-            if (score >= 85) {
-                return "excellent";
-            }
-            if (score >= 70) {
-                return "good";
-            }
-            if (score >= 50) {
-                return "fair";
-            }
+            if (score >= 85) { return "excellent"; }
+            if (score >= 70) { return "good"; }
+            if (score >= 50) { return "fair"; }
             return "needs attention";
         }
 
         public static void saveTo(String fileName, String reportText) throws IOException {
-            try (FileWriter writer = new FileWriter(fileName)) {
-                writer.write(reportText);
-            }
+            try (FileWriter writer = new FileWriter(fileName)) { writer.write(reportText); }
         }
 
         public String fileNameFor(String kind) {
@@ -803,9 +622,7 @@ public final class App {
         private static final DataManager data = DataManager.getInstance();
 
         public static void main(String[] args) {
-            if (args.length > 0) {
-                data.setDataFile(args[0]);
-            }
+            if (args.length > 0) { data.setDataFile(args[0]); }
             System.out.println("*** Welcome to WellnessHub ***");
             try {
                 startUp();
@@ -831,13 +648,9 @@ public final class App {
                 System.out.println("Goodbye, " + data.getUser().getName() + "!");
             } catch (InputEnded e) {
                 System.out.println();
-                if (data.hasProfile()) {
-                    save();
-                }
+                if (data.hasProfile()) { save(); }
                 System.out.println("Input ended. Goodbye!");
-            } finally {
-                input.close();
-            }
+            } finally { input.close(); }
         }
 
         private static void printMenu() {
@@ -866,9 +679,7 @@ public final class App {
                         System.out.println("It was kept as " + bad.getName() + " so nothing is lost.");
                     }
                 }
-            } else {
-                System.out.println("No saved data yet, let's create your profile.");
-            }
+            } else { System.out.println("No saved data yet, let's create your profile."); }
             createProfile();
         }
 
@@ -895,22 +706,16 @@ public final class App {
         private static void logActivity() {
             System.out.println("1. Running  2. Walking  3. Cycling  4. Swimming  5. Strength training  0. Back");
             int type = readInt("Activity: ", 0, 5);
-            if (type == 0) {
-                return;
-            }
+            if (type == 0) { return; }
             int minutes = readInt("Duration (minutes): ", 1, 1440);
             LocalDate date = readDate();
             try {
                 Activity activity;
                 if (type <= 3) {
                     double km = readDouble("Distance (km): ", 0.01, 1000);
-                    if (type == 1) {
-                        activity = new Running(minutes, km, date);
-                    } else if (type == 2) {
+                    if (type == 1) { activity = new Running(minutes, km, date); } else if (type == 2) {
                         activity = new Walking(minutes, km, date);
-                    } else {
-                        activity = new Cycling(minutes, km, date);
-                    }
+                    } else { activity = new Cycling(minutes, km, date); }
                 } else {
                     ActivityIntensity intensity = readIntensity();
                     activity = type == 4 ? new Swimming(minutes, intensity, date)
@@ -918,9 +723,7 @@ public final class App {
                 }
                 data.addActivity(activity);
                 System.out.printf("Added: %s (%.0f kcal)%n", activity, activity.calculateCalories(data.getUser()));
-            } catch (IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
+            } catch (IllegalArgumentException e) { System.out.println("Error: " + e.getMessage()); }
         }
 
         private static void addMeal() {
@@ -930,25 +733,17 @@ public final class App {
             }
             System.out.println("0. Back");
             int t = readInt("Meal type: ", 0, types.length);
-            if (t == 0) {
-                return;
-            }
-
+            if (t == 0) { return; }
             Meal meal = new Meal(types[t - 1]);
             System.out.println("Enter the foods (leave the name empty to finish).");
             while (true) {
                 String name = readText("  Food name: ", true);
-                if (name.isEmpty()) {
-                    break;
-                }
+                if (name.isEmpty()) { break; }
                 double kcal = readDouble("  Calories: ", 0, 10000);
                 double protein = readDouble("  Protein in g (0 if unknown): ", 0, 1000);
                 meal.addItem(new FoodItem(name, kcal, protein));
             }
-            if (meal.isEmpty()) {
-                System.out.println("No food entered, meal not added.");
-                return;
-            }
+            if (meal.isEmpty()) { System.out.println("No food entered, meal not added."); return; }
             data.addMeal(meal);
             System.out.println("Added: " + meal);
             data.getNutritionLog().getShareWarnings().forEach(w -> System.out.println("! " + w));
@@ -968,15 +763,11 @@ public final class App {
                 data.addSleep(record);
                 System.out.println("Added: " + record.getSummary());
                 System.out.println("Tip: " + record.getTip());
-            } catch (InvalidInputException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
+            } catch (InvalidInputException e) { System.out.println("Error: " + e.getMessage()); }
         }
 
         private static void logMood() {
-            for (Mood m : Mood.values()) {
-                System.out.print(m.getValue() + ". " + m + "  ");
-            }
+            for (Mood m : Mood.values()) { System.out.print(m.getValue() + ". " + m + "  "); }
             System.out.println();
             int value = readInt("Mood (1-5): ", 1, 5);
             String note = readText("Note (optional): ", true);
@@ -985,9 +776,7 @@ public final class App {
                 data.addMood(entry);
                 System.out.println("Added: " + entry.getSummary());
                 System.out.println("Tip: " + entry.getMood().getTip());
-            } catch (InvalidInputException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
+            } catch (InvalidInputException e) { System.out.println("Error: " + e.getMessage()); }
         }
 
         private static void showReport(boolean daily) {
@@ -999,9 +788,7 @@ public final class App {
                 try {
                     WellnessReport.saveTo(fileName, text);
                     System.out.println("Report saved to " + fileName);
-                } catch (IOException e) {
-                    System.out.println("Could not save the report: " + e.getMessage());
-                }
+                } catch (IOException e) { System.out.println("Could not save the report: " + e.getMessage()); }
             }
         }
 
@@ -1020,9 +807,7 @@ public final class App {
                     data.getNutritionLog().getCalorieTarget());
             System.out.println("0. Back");
             int choice = readInt("Change which goal? ", 0, types.length + 1);
-            if (choice == 0) {
-                return;
-            }
+            if (choice == 0) { return; }
             try {
                 if (choice == types.length + 1) {
                     data.setDailyCalorieTarget(readDouble("New daily kcal: ", 500, 10000));
@@ -1031,18 +816,14 @@ public final class App {
                     data.setGoalTarget(type, readDouble("New target (" + type.getUnit() + "): ", 1, 100000));
                 }
                 System.out.println("Goal updated.");
-            } catch (IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
+            } catch (IllegalArgumentException e) { System.out.println("Error: " + e.getMessage()); }
         }
 
         private static void save() {
             try {
                 data.save();
                 System.out.println("Data saved to " + data.getDataFile() + ".");
-            } catch (IOException e) {
-                System.out.println("Could not save data: " + e.getMessage());
-            }
+            } catch (IOException e) { System.out.println("Could not save data: " + e.getMessage()); }
         }
 
         private static class InputEnded extends RuntimeException {
@@ -1050,9 +831,7 @@ public final class App {
         }
 
         private static String nextLine() {
-            if (!input.hasNextLine()) {
-                throw new InputEnded();
-            }
+            if (!input.hasNextLine()) { throw new InputEnded(); }
             return input.nextLine().trim();
         }
 
@@ -1061,13 +840,9 @@ public final class App {
                 System.out.print(prompt);
                 try {
                     int value = Integer.parseInt(nextLine());
-                    if (value >= min && value <= max) {
-                        return value;
-                    }
+                    if (value >= min && value <= max) { return value; }
                     System.out.println("Please enter a number from " + min + " to " + max + ".");
-                } catch (NumberFormatException e) {
-                    System.out.println("That is not a whole number, try again.");
-                }
+                } catch (NumberFormatException e) { System.out.println("That is not a whole number, try again."); }
             }
         }
 
@@ -1076,13 +851,9 @@ public final class App {
                 System.out.print(prompt);
                 try {
                     double value = Double.parseDouble(nextLine());
-                    if (value >= min && value <= max) {
-                        return value;
-                    }
+                    if (value >= min && value <= max) { return value; }
                     System.out.println("Please enter a value from " + min + " to " + max + ".");
-                } catch (NumberFormatException e) {
-                    System.out.println("That is not a number, try again.");
-                }
+                } catch (NumberFormatException e) { System.out.println("That is not a number, try again."); }
             }
         }
 
@@ -1090,9 +861,7 @@ public final class App {
             while (true) {
                 System.out.print(prompt);
                 String text = nextLine();
-                if (allowEmpty || !text.isEmpty()) {
-                    return text;
-                }
+                if (allowEmpty || !text.isEmpty()) { return text; }
                 System.out.println("This cannot be empty.");
             }
         }
@@ -1100,12 +869,8 @@ public final class App {
         private static boolean readYesNo(String prompt) {
             while (true) {
                 String answer = readText(prompt, false).toLowerCase();
-                if (answer.startsWith("y")) {
-                    return true;
-                }
-                if (answer.startsWith("n")) {
-                    return false;
-                }
+                if (answer.startsWith("y")) { return true; }
+                if (answer.startsWith("n")) { return false; }
                 System.out.println("Please answer y or n.");
             }
         }
@@ -1113,14 +878,10 @@ public final class App {
         private static LocalDate readDate() {
             while (true) {
                 String text = readText("Date (yyyy-mm-dd, empty = today): ", true);
-                if (text.isEmpty()) {
-                    return LocalDate.now();
-                }
+                if (text.isEmpty()) { return LocalDate.now(); }
                 try {
                     LocalDate date = LocalDate.parse(text);
-                    if (!date.isAfter(LocalDate.now())) {
-                        return date;
-                    }
+                    if (!date.isAfter(LocalDate.now())) { return date; }
                     System.out.println("The date cannot be in the future.");
                 } catch (DateTimeParseException e) {
                     System.out.println("Use the format yyyy-mm-dd, e.g. " + LocalDate.now());
@@ -1130,9 +891,7 @@ public final class App {
 
         private static ActivityIntensity readIntensity() {
             ActivityIntensity[] levels = ActivityIntensity.values();
-            for (int i = 0; i < levels.length; i++) {
-                System.out.print((i + 1) + ". " + levels[i] + "  ");
-            }
+            for (int i = 0; i < levels.length; i++) { System.out.print((i + 1) + ". " + levels[i] + "  "); }
             System.out.println();
             return levels[readInt("Intensity: ", 1, levels.length) - 1];
         }
@@ -1143,11 +902,7 @@ public final class App {
         private static int failed = 0;
 
         private static void check(String what, boolean ok) {
-            if (ok) {
-                passed++;
-            } else {
-                failed++;
-            }
+            if (ok) { passed++; } else { failed++; }
             System.out.println((ok ? "PASS  " : "FAIL  ") + what);
         }
 
@@ -1155,19 +910,14 @@ public final class App {
             try {
                 code.run();
                 return false;
-            } catch (IllegalArgumentException | IllegalStateException e) {
-                return true;
-            }
+            } catch (IllegalArgumentException | IllegalStateException e) { return true; }
         }
 
-        private static boolean close(double a, double b) {
-            return Math.abs(a - b) < 0.01;
-        }
+        private static boolean close(double a, double b) { return Math.abs(a - b) < 0.01; }
 
         public static void main(String[] args) throws Exception {
             LocalDate today = LocalDate.now();
             User sara = new User("Sara", 25, Gender.FEMALE, UnitSystem.METRIC, 60, 165);
-
             System.out.println("--- Goal ---");
             double[] value = {3};
             Goal g = new Goal(Goal.Type.WATER_GLASSES, 6, () -> value[0]);
@@ -1181,7 +931,6 @@ public final class App {
             check("missing type rejected", rejects(() -> new Goal(null, 5, () -> 1)));
             Goal low = new Goal(Goal.Type.SLEEP_HOURS, 8, () -> 2);
             check("compareTo: less progress comes first", low.compareTo(g) < 0);
-
             System.out.println("--- DataManager (singleton) ---");
             DataManager dm = DataManager.getInstance();
             check("getInstance always returns the same object", dm == DataManager.getInstance());
@@ -1193,7 +942,6 @@ public final class App {
                     && dm.getWaterIntake().getTargetGlasses() == 8
                     && close(dm.getNutritionLog().getCalorieTarget(), 1883.35));
             check("four goals", dm.getGoals().size() == 4);
-
             dm.addActivity(new Running(30, 5.0));
             dm.addActivity(new Walking(45, 4.0, today.minusDays(2)));
             dm.addActivity(new Swimming(40, ActivityIntensity.MODERATE, today.minusDays(10)));
@@ -1206,7 +954,6 @@ public final class App {
             lunch.addItem(new FoodItem("Chicken", 700, 50));
             dm.addMeal(lunch);
             dm.addWater(4);
-
             check("active-minutes goal counts the last 7 days", dm.getGoal(Goal.Type.ACTIVE_MINUTES).getCurrent() == 75);
             check("sleep goal averages the last 7 days", close(dm.getGoal(Goal.Type.SLEEP_HOURS).getCurrent(), 7));
             check("water goal follows the water intake", dm.getGoal(Goal.Type.WATER_GLASSES).getCurrent() == 4);
@@ -1236,7 +983,6 @@ public final class App {
             dm.setGoalTarget(Goal.Type.CALORIES_BURNED, 1800);
             check("impossible sleep goal rejected", rejects(() -> dm.setGoalTarget(Goal.Type.SLEEP_HOURS, 200)));
             check("zero goal rejected", rejects(() -> dm.setGoalTarget(Goal.Type.WATER_GLASSES, 0)));
-
             System.out.println("--- WellnessReport ---");
             WellnessReport report = new WellnessReport();
             String daily = report.dailyReport();
@@ -1255,7 +1001,6 @@ public final class App {
             WellnessReport.saveTo(reportFile.getPath(), daily);
             check("report written with FileWriter", reportFile.length() > 0);
             reportFile.delete();
-
             System.out.println("--- Save and load ---");
             File file = File.createTempFile("wellness", ".txt");
             dm.setDataFile(file.getPath());
@@ -1286,7 +1031,6 @@ public final class App {
             check("a new day starts with no meals or water", dm.getNutritionLog().getTotalCalories() == 0
                     && dm.getWaterIntake().getGlasses() == 0);
             check("history is kept on a new day", dm.getSleepRecords().size() == 1);
-
             check("bad number names its line", badFile(dm, file, "Line 2", "USER|Ali|30|MALE|METRIC|80|180", "WATER|lots"));
             check("invalid sleep names its line", badFile(dm, file, "Line 2",
                     "USER|Ali|30|MALE|METRIC|80|180", "SLEEP|" + today + "|30|4"));
@@ -1297,7 +1041,6 @@ public final class App {
             check("missing file gives FileNotFoundException", throwsNotFound(dm));
             file.delete();
             dm.setDataFile(DataManager.DEFAULT_FILE);
-
             System.out.println("--- Entering personal info again ---");
             dm.setDataFile(DataManager.DEFAULT_FILE);
             dm.createProfile(sara);
@@ -1322,16 +1065,12 @@ public final class App {
 
             System.out.println();
             System.out.println(passed + " passed, " + failed + " failed");
-            if (failed > 0) {
-                System.exit(1);
-            }
+            if (failed > 0) { System.exit(1); }
         }
 
         private static void writeFile(File file, String... lines) throws IOException {
             try (PrintWriter out = new PrintWriter(file)) {
-                for (String line : lines) {
-                    out.println(line);
-                }
+                for (String line : lines) { out.println(line); }
             }
         }
 
@@ -1351,11 +1090,7 @@ public final class App {
             try {
                 dm.load();
                 return false;
-            } catch (FileNotFoundException e) {
-                return true;
-            } catch (IOException e) {
-                return false;
-            }
+            } catch (FileNotFoundException e) { return true; } catch (IOException e) { return false; }
         }
     }
 }
